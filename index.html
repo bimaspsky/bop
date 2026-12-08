@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIP-BOP KUA — Kantor Kementerian Agama Kabupaten Pasangkayu</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            kemenag: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            emas: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- PDF.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- ExcelJS via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .doc-paper {
+      font-family: 'Times New Roman', Times, serif;
+      color: #000;
+      background: #fff;
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid #000;
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+    .doc-table-sm th, .doc-table-sm td {
+      border: 1px solid #000;
+      padding: 3px 4px;
+      font-size: 10.5px;
+      vertical-align: middle;
+    }
+    /* Print Styles */
+    #print-area { display: none; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+  <style id="dynamic-page-style">@page { size: A4 portrait; margin: 12mm; }</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER & IDENTITAS AKUN AKTIF                                         -->
+  <!-- ===================================================================== -->
+  <header id="app-header" class="hidden bg-kemenag-900 text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emas-500/20 border border-emas-400/50 flex items-center justify-center shrink-0">
+          <i data-lucide="landmark" class="w-6 h-6 text-emas-400"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">SIP-BOP KUA</h1>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emas-500/20 text-emas-400 border border-emas-400/40">TA 2026</span>
+          </div>
+          <p class="text-xs text-emerald-200/90">Kantor Kementerian Agama Kabupaten Pasangkayu</p>
+        </div>
+      </div>
+
+      <!-- Controls: Periode + Identitas Akun + Logout -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Periode Selector -->
+        <div class="flex items-center bg-kemenag-800/80 border border-emerald-700/70 rounded-xl px-2.5 py-1.5 gap-2 text-xs">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-emas-400"></i>
+          <select id="global-bulan" class="bg-transparent text-white font-medium focus:outline-none cursor-pointer">
+            <option class="text-slate-900" value="Januari">Januari</option>
+            <option class="text-slate-900" value="Februari">Februari</option>
+            <option class="text-slate-900" value="Maret">Maret</option>
+            <option class="text-slate-900" value="April">April</option>
+            <option class="text-slate-900" value="Mei">Mei</option>
+            <option class="text-slate-900" value="Juni">Juni</option>
+            <option class="text-slate-900" value="Juli">Juli</option>
+            <option class="text-slate-900" value="Agustus">Agustus</option>
+            <option class="text-slate-900" value="September">September</option>
+            <option class="text-slate-900" value="Oktober">Oktober</option>
+            <option class="text-slate-900" value="November">November</option>
+            <option class="text-slate-900" value="Desember" selected>Desember</option>
+          </select>
+          <span class="text-emerald-500">/</span>
+          <input id="global-tahun" type="number" value="2026" class="w-14 bg-transparent text-white font-semibold focus:outline-none text-center" />
+        </div>
+
+        <!-- Identitas Akun Aktif -->
+        <div id="active-account-badge" class="flex items-center gap-2 bg-kemenag-800 border border-emerald-700/80 rounded-xl px-3 py-1.5 text-xs font-semibold text-emerald-100">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-emas-400"></i>
+          <span id="active-account-label">Admin Satker</span>
+        </div>
+
+        <!-- Tombol Ganti Akun / Logout -->
+        <button onclick="handleLogout()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-semibold shadow-sm transition-all">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Ganti Akun / Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- HALAMAN LOGIN / GERBANG AKSES                                         -->
+  <!-- ===================================================================== -->
+  <section id="view-login" class="flex-1 flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-kemenag-900 via-kemenag-800 to-slate-900 no-print">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-emerald-900/20 overflow-hidden">
+      <!-- Top Brand Banner -->
+      <div class="bg-kemenag-900 px-6 py-6 text-center text-white relative">
+        <div class="w-14 h-14 rounded-2xl bg-emas-500/20 border border-emas-400/50 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="landmark" class="w-8 h-8 text-emas-400"></i>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-tight">SIP-BOP KUA</h1>
+        <p class="text-xs text-emerald-200 mt-1">Sistem Pengajuan Pencairan BOP KUA<br/>Kantor Kementerian Agama Kabupaten Pasangkayu</p>
+      </div>
+
+      <!-- Form Login -->
+      <div class="p-6 space-y-5">
+        <!-- Pilih Mode Akses -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Pilih Mode Akses</label>
+          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl">
+            <button type="button" id="login-mode-admin" onclick="setLoginMode('admin')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold transition-all bg-kemenag-700 text-white shadow-sm">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Admin Satker</span>
+            </button>
+            <button type="button" id="login-mode-kua" onclick="setLoginMode('kua')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+              <i data-lucide="building-2" class="w-4 h-4"></i>
+              <span>Operator KUA</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <!-- Dropdown 12 KUA (Muncul jika mode Operator KUA) -->
+          <div id="login-kua-wrapper" class="hidden">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih KUA Kecamatan</label>
+            <select id="login-kua-select" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium bg-white focus:ring-2 focus:ring-kemenag-600 focus:outline-none"></select>
+          </div>
+
+          <!-- Input Password + Toggle Mata -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password Akses</label>
+            <div class="relative">
+              <input id="login-password" type="password" placeholder="Masukkan password..." autocomplete="current-password"
+                class="w-full border border-slate-300 rounded-xl pl-3.5 pr-11 py-2.5 text-sm focus:ring-2 focus:ring-kemenag-600 focus:outline-none" required />
+              <button type="button" onclick="togglePasswordVisibility('login-password', 'login-eye-icon')"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" title="Tampilkan/Sembunyikan Password">
+                <i id="login-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pesan Error -->
+          <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="login-error-text">Password yang Anda masukkan salah.</span>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white text-sm font-bold shadow-md transition-all flex items-center justify-center gap-2">
+            <i data-lucide="lock-open" class="w-4 h-4"></i>
+            <span>Masuk ke Aplikasi</span>
+          </button>
+        </form>
+
+        <!-- Collapsible Panduan Password Default -->
+        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+          <button type="button" onclick="toggleDefaultPassAccordion()" class="w-full px-4 py-2.5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600 transition-all">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-emas-600"></i>
+              <span>Panduan Password Default (Untuk Uji Coba)</span>
+            </span>
+            <i id="accordion-chevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+          </button>
+          <div id="default-pass-content" class="hidden px-4 py-3 bg-white border-t border-slate-200 text-[11px] text-slate-600 space-y-2 max-h-52 overflow-y-auto">
+            <div class="flex justify-between items-center pb-1.5 border-b border-slate-100">
+              <span class="font-bold text-kemenag-800">Admin Satker</span>
+              <code class="px-2 py-0.5 rounded bg-emerald-50 text-kemenag-900 font-mono font-bold">admin123</code>
+            </div>
+            <div class="font-semibold text-slate-500 pt-0.5">Operator 12 KUA Kecamatan:</div>
+            <div id="default-pass-kua-list" class="grid grid-cols-2 gap-x-3 gap-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main id="app-main" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 no-print">
+
+    <!-- ======================== MODE ADMIN SATKER ======================== -->
+    <section id="view-admin" class="space-y-6">
+      <!-- Admin Navigation Tabs -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-1.5 flex flex-wrap gap-1">
+        <button onclick="switchAdminTab('pagu')" id="tab-btn-pagu" class="admin-tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all">
+          <i data-lucide="file-up" class="w-4 h-4"></i>
+          <span>1. Data Pagu & PDF</span>
+        </button>
+        <button onclick="switchAdminTab('monitoring')" id="tab-btn-monitoring" class="admin-tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>2. Verifikasi RAB</span>
+        </button>
+        <button onclick="switchAdminTab('spby')" id="tab-btn-spby" class="admin-tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all">
+          <i data-lucide="file-signature" class="w-4 h-4"></i>
+          <span>3. SPBy (Editable)</span>
+        </button>
+        <button onclick="switchAdminTab('rekap')" id="tab-btn-rekap" class="admin-tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all">
+          <i data-lucide="table-2" class="w-4 h-4"></i>
+          <span>4. Daftar BOP</span>
+        </button>
+        <button onclick="switchAdminTab('passwords')" id="tab-btn-passwords" class="admin-tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all">
+          <i data-lucide="key-round" class="w-4 h-4"></i>
+          <span>5. Manajemen Password</span>
+        </button>
+      </div>
+
+      <!-- ==================== TAB 1: UPLOAD PDF PAGU ==================== -->
+      <div id="admin-tab-pagu" class="space-y-6">
+        <!-- Upload Dropzone -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Import Laporan Ketersediaan Dana (FA Detail 16 Segmen)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Unggah file PDF dari SAKTI/SPAN. Sistem otomatis membaca blok <b>002.0D Operasional KUA</b> beserta Akun, Sub-Uraian, Pagu Revisi, dan Sisa Anggaran per KUA.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="pagu-source-badge" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-50 text-kemenag-700 border border-emerald-200">
+                <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                <span>Preloaded: FA Detail Nov 2026</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="pdf-dropzone" class="border-2 border-dashed border-emerald-300 hover:border-kemenag-600 bg-emerald-50/40 rounded-2xl p-8 text-center transition-all cursor-pointer">
+            <input type="file" id="pdf-file-input" accept="application/pdf" class="hidden" />
+            <div class="w-12 h-12 rounded-2xl bg-kemenag-700/10 text-kemenag-700 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-800">Klik untuk memilih file PDF atau seret & lepas di sini</p>
+            <p class="text-xs text-slate-500 mt-1">Format: Laporan Ketersediaan Dana Detail TA 2026 (.pdf) — Diproses 100% lokal di browser</p>
+            <div id="pdf-loading" class="hidden mt-4 inline-flex items-center gap-2 text-xs font-semibold text-kemenag-700 bg-white px-4 py-2 rounded-xl shadow-sm border border-emerald-200">
+              <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+              <span>Mengekstrak teks & memetakan pagu KUA...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Pagu -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="pagu-summary-cards"></div>
+
+        <!-- Tabel Interaktif Pagu -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-slate-900">Data Pagu & Sisa Anggaran Operasional KUA (002.0D)</h3>
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                  <i data-lucide="lock" class="w-3 h-3"></i>
+                  <span>Terkunci — Sumber PDF FA Detail</span>
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Nilai Pagu Revisi, Realisasi, dan Sisa Anggaran bersifat <b>read-only</b> dan hanya diperbarui melalui unggah PDF Laporan Ketersediaan Dana Detail.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="loadSimulasi12Kua()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emas-500 hover:bg-emas-600 text-white text-xs font-semibold shadow-sm transition-all">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Isi Simulasi 12 KUA</span>
+              </button>
+              <select id="filter-pagu-kua" onchange="renderPaguTable()" class="text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-kemenag-600 focus:outline-none">
+                <option value="ALL">Semua 12 KUA</option>
+              </select>
+              <select id="filter-pagu-akun" onchange="renderPaguTable()" class="text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-kemenag-600 focus:outline-none">
+                <option value="ALL">Semua Akun</option>
+                <option value="521111">521111 - Keperluan Perkantoran</option>
+                <option value="522111">522111 - Langganan Listrik</option>
+                <option value="522112">522112 - Langganan Telepon/Internet</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 uppercase font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">KUA Kecamatan</th>
+                  <th class="px-4 py-3">Kode Akun</th>
+                  <th class="px-4 py-3">Sub-Uraian</th>
+                  <th class="px-4 py-3 text-right">Pagu Revisi</th>
+                  <th class="px-4 py-3 text-right">Realisasi s.d. Lalu</th>
+                  <th class="px-4 py-3 text-right">Sisa Anggaran</th>
+                </tr>
+              </thead>
+              <tbody id="pagu-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: MONITORING RAB KUA ==================== -->
+      <div id="admin-tab-monitoring" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Monitoring Pengajuan RAB 12 KUA Kecamatan</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pantau status pengisian RAB, pratinjau cetak, dan unduh file Excel per KUA.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="loadSimulasi12Kua()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emas-500 hover:bg-emas-600 text-white text-xs font-semibold shadow-sm transition-all">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Isi Simulasi 12 KUA (Des 2026)</span>
+            </button>
+            <button onclick="openConfirmReset()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-all">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Reset Data</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-kemenag-900 text-white uppercase font-semibold">
+                <tr>
+                  <th class="px-4 py-3 w-10 text-center">No</th>
+                  <th class="px-4 py-3">KUA Kecamatan</th>
+                  <th class="px-4 py-3 text-center">Status</th>
+                  <th class="px-4 py-3 text-right">521111<br/><span class="text-[10px] font-normal text-emerald-200">Perkantoran</span></th>
+                  <th class="px-4 py-3 text-right">522111<br/><span class="text-[10px] font-normal text-emerald-200">Listrik</span></th>
+                  <th class="px-4 py-3 text-right">522112<br/><span class="text-[10px] font-normal text-emerald-200">Internet</span></th>
+                  <th class="px-4 py-3 text-right">Total Pengajuan</th>
+                  <th class="px-4 py-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="monitoring-table-body" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="monitoring-table-foot" class="bg-emerald-50 font-bold text-kemenag-900 border-t-2 border-kemenag-700"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: SPBY EDITABLE ==================== -->
+      <div id="admin-tab-spby" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Editor Panel -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Editor Surat Perintah Bayar</h2>
+              <p class="text-xs text-slate-500">Perubahan langsung tampil pada pratinjau dokumen.</p>
+            </div>
+            <i data-lucide="pen-line" class="w-5 h-5 text-kemenag-700"></i>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">Cakupan SPBy</label>
+              <select id="spby-scope" onchange="onSpbyScopeChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none">
+                <option value="ALL">Kolektif Seluruh 12 KUA Kecamatan</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tanggal SPBy</label>
+              <input id="spby-tanggal" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nomor SPBy</label>
+              <input id="spby-nomor" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">Override Nominal (Kosongkan = Otomatis dari RAB)</label>
+              <input id="spby-nominal-override" type="number" placeholder="Otomatis mengikuti total RAB" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kepada / Penerima Uang</label>
+              <input id="spby-penerima" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">NIP Penerima</label>
+              <input id="spby-nip-penerima" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">Untuk Pembayaran</label>
+              <textarea id="spby-untuk" rows="2" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Dasar 1</label>
+              <input id="spby-dasar1" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Dasar 2</label>
+              <input id="spby-dasar2" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kegiatan, Output, MAK</label>
+              <input id="spby-mak" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kode</label>
+              <input id="spby-kode" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nama PPK</label>
+              <input id="spby-ppk-nama" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">NIP PPK</label>
+              <input id="spby-ppk-nip" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nama Bendahara</label>
+              <input id="spby-bend-nama" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">NIP Bendahara</label>
+              <input id="spby-bend-nip" type="text" oninput="updateSpbyFromForm()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button onclick="printSpby()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white text-xs font-semibold shadow-sm transition-all">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Cetak / PDF SPBy</span>
+            </button>
+            <button onclick="exportSpbyExcel()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-kemenag-800 border border-emerald-300 text-xs font-semibold transition-all">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Unduh Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Preview Panel -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 overflow-x-auto">
+          <div id="spby-preview-container" class="doc-paper min-w-[580px]"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: DAFTAR PENGAJUAN BOP ==================== -->
+      <div id="admin-tab-rekap" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Daftar Pengajuan Dana Operasional KUA (Matriks 12 KUA)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Rekapitulasi kolektif format resmi BOP12 siap cetak Landscape atau ekspor Excel.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="rekap-tanggal-ttd" type="text" value="Pasangkayu, 08 Desember 2026" oninput="renderRekapPreview()" class="text-xs border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+            <button onclick="printRekap()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white text-xs font-semibold shadow-sm transition-all">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Cetak / PDF (Landscape)</span>
+            </button>
+            <button onclick="exportRekapExcel()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-kemenag-800 border border-emerald-300 text-xs font-semibold transition-all">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Unduh Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 overflow-x-auto">
+          <div id="rekap-preview-container" class="doc-paper min-w-[1050px]"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 5: MANAJEMEN PASSWORD ==================== -->
+      <div id="admin-tab-passwords" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Ubah Password Admin -->
+          <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+              <div class="w-9 h-9 rounded-xl bg-kemenag-700 text-white flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Password Admin Satker</h2>
+                <p class="text-xs text-slate-500">Ubah password akses Admin Kemenag.</p>
+              </div>
+            </div>
+
+            <form onsubmit="saveAdminPassword(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Password Admin Baru</label>
+                <div class="relative">
+                  <input id="new-admin-pass" type="password" placeholder="Minimal 4 karakter" minlength="4" required
+                    class="w-full border border-slate-300 rounded-xl pl-3 pr-9 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+                  <button type="button" onclick="togglePasswordVisibility('new-admin-pass', 'eye-admin-new')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                    <i id="eye-admin-new" data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white font-semibold shadow-sm transition-all">
+                Simpan Password Admin
+              </button>
+            </form>
+
+            <div class="pt-3 border-t border-slate-100">
+              <button onclick="resetAllPasswords()" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset Semua Password ke Default</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabel Ubah Password 12 KUA -->
+          <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200">
+              <h3 class="text-sm font-bold text-slate-900">Password Operator 12 KUA Kecamatan</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Ubah atau reset password masing-masing KUA. Perubahan langsung tersimpan di browser.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-600 uppercase font-semibold border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3 w-10 text-center">No</th>
+                    <th class="px-4 py-3">KUA Kecamatan</th>
+                    <th class="px-4 py-3">Password Saat Ini / Baru</th>
+                    <th class="px-4 py-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="password-kua-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== MODE OPERATOR KUA ======================== -->
+    <section id="view-kua" class="hidden space-y-6">
+      <!-- Profil KUA & Pejabat -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-kemenag-700 text-white flex items-center justify-center">
+              <i data-lucide="building-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 id="kua-banner-title" class="text-base sm:text-lg font-bold text-slate-900">KUA Kecamatan Bulutaba</h2>
+              <p class="text-xs text-slate-500">Input Rencana Anggaran Biaya (RAB) Operasional Bulanan</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="kua-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Draft</span>
+            <button onclick="submitKuaRabToAdmin()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emas-500 hover:bg-emas-600 text-white text-xs font-semibold shadow-sm transition-all">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Ajukan ke Admin</span>
+            </button>
+            <button onclick="printKuaRab(state.activeKua)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white text-xs font-semibold shadow-sm transition-all">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Cetak / PDF RAB</span>
+            </button>
+            <button onclick="exportRabExcel(state.activeKua)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-kemenag-800 border border-emerald-300 text-xs font-semibold transition-all">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Unduh Excel</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Tanggal RAB</label>
+            <input id="kua-tgl-rab" type="text" oninput="updateKuaMeta()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Nama Kepala KUA</label>
+            <input id="kua-kepala-nama" type="text" oninput="updateKuaMeta()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">NIP Kepala KUA</label>
+            <input id="kua-kepala-nip" type="text" oninput="updateKuaMeta()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Pengelola BOP KUA</label>
+            <input id="kua-pengelola-nama" type="text" oninput="updateKuaMeta()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">NIP Pengelola BOP</label>
+            <input id="kua-pengelola-nip" type="text" oninput="updateKuaMeta()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu Ketersediaan Sisa Pagu Real-Time -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Ketersediaan Pagu & Sisa Anggaran KUA</h3>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+            <i data-lucide="lock" class="w-3 h-3"></i>
+            <span>Terkunci — Sumber PDF FA Detail</span>
+          </span>
+        </div>
+        <div id="kua-pagu-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Form Input Item RAB Bertingkat -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-kemenag-700"></i>
+          <span id="form-item-title">Tambah Item Belanja RAB</span>
+        </h3>
+
+        <!-- Over-Budget Warning Banner -->
+        <div id="overbudget-alert" class="hidden mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs flex items-start gap-2.5">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+          <div>
+            <p class="font-bold">Peringatan: Melebihi Sisa Pagu Anggaran!</p>
+            <p id="overbudget-msg" class="mt-0.5"></p>
+          </div>
+        </div>
+
+        <form id="rab-item-form" onsubmit="handleSaveRabItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
+          <input type="hidden" id="item-edit-index" value="-1" />
+
+          <div class="lg:col-span-3">
+            <label class="block font-semibold text-slate-700 mb-1">1. Akun & Uraian</label>
+            <select id="item-akun" onchange="populateSubUraianDropdown()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-kemenag-600 focus:outline-none" required>
+              <option value="521111">521111 - Belanja Keperluan Perkantoran</option>
+              <option value="522111">522111 - Belanja Langganan Listrik</option>
+              <option value="522112">522112 - Belanja Langganan Telepon/Internet</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="block font-semibold text-slate-700 mb-1">2. Sub-Uraian (Sisa Pagu)</label>
+            <select id="item-sub" onchange="checkOverBudgetPreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-kemenag-600 focus:outline-none" required></select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="block font-semibold text-slate-700 mb-1">Nama Item / Barang</label>
+            <input id="item-nama" type="text" placeholder="Contoh: Kertas HVS F4" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" required />
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="block font-semibold text-slate-700 mb-1">Nama Toko / Penyedia</label>
+            <input id="item-toko" type="text" placeholder="Contoh: Kios Azzahrah" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" required />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Volume</label>
+            <input id="item-vol" type="number" min="1" step="any" value="1" oninput="updateItemTotalPreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" required />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Satuan</label>
+            <select id="item-satuan" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-kemenag-600 focus:outline-none">
+              <option>Rim</option><option>Pack</option><option>Buah</option><option>Dos</option>
+              <option>Botol</option><option>Kilo</option><option>Bulan</option><option>Paket</option>
+              <option>Unit</option><option>Lembar</option><option>Lusin</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="block font-semibold text-slate-700 mb-1">Harga Satuan (Rp)</label>
+            <input id="item-harga" type="number" min="0" step="100" placeholder="0" oninput="updateItemTotalPreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-kemenag-600 focus:outline-none" required />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Jumlah (Otomatis)</label>
+            <input id="item-jumlah" type="text" readonly value="Rp 0" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 font-bold text-kemenag-800" />
+          </div>
+
+          <div class="lg:col-span-3 flex items-end gap-2">
+            <button type="submit" id="btn-submit-item" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white font-semibold shadow-sm transition-all">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Simpan Item</span>
+            </button>
+            <button type="button" id="btn-cancel-edit" onclick="resetItemForm()" class="hidden px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold">Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel Rincian Item (Kelola) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Daftar Item Belanja Terinput</h3>
+          <span id="kua-total-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-kemenag-900">Total: Rp 0</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-100 text-slate-600 uppercase font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Akun & Sub-Uraian</th>
+                <th class="px-4 py-2.5">Nama Item</th>
+                <th class="px-4 py-2.5">Nama Toko</th>
+                <th class="px-4 py-2.5 text-center">Vol & Satuan</th>
+                <th class="px-4 py-2.5 text-right">Harga Satuan</th>
+                <th class="px-4 py-2.5 text-right">Jumlah</th>
+                <th class="px-4 py-2.5 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kua-items-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pratinjau Dokumen Resmi RAB KUA -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 overflow-x-auto">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="file-text" class="w-4 h-4 text-kemenag-700"></i>
+            <span>Pratinjau Dokumen Resmi RAB (Siap Cetak)</span>
+          </h3>
+          <span class="text-[11px] text-slate-500">Kode akun telah diselaraskan otomatis dengan DIPA</span>
+        </div>
+        <div id="kua-rab-preview" class="doc-paper min-w-[680px]"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PRATINJAU RAB (UNTUK ADMIN)                                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-rab-preview" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-kemenag-900 text-white flex items-center justify-between">
+        <h3 id="modal-rab-title" class="text-sm font-bold">Pratinjau RAB KUA</h3>
+        <div class="flex items-center gap-2">
+          <button id="modal-btn-print" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emas-500 hover:bg-emas-600 text-white text-xs font-semibold">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak / PDF
+          </button>
+          <button id="modal-btn-excel" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel
+          </button>
+          <button onclick="closeModal('modal-rab-preview')" class="p-1.5 rounded-lg hover:bg-white/10">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div id="modal-rab-body" class="p-6 overflow-y-auto doc-paper"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KONFIRMASI RESET                                                -->
+  <!-- ===================================================================== -->
+  <div id="modal-confirm-reset" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center gap-3 text-rose-600">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Reset Semua Data?</h3>
+          <p class="text-xs text-slate-500">Data akan dikembalikan ke data awal (Preloaded TA 2026 & RAB Bulutaba).</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-confirm-reset')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Batal</button>
+        <button onclick="executeResetData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Ya, Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION                                                    -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 no-print"></div>
+
+  <!-- ===================================================================== -->
+  <!-- PRINT AREA (KHUSUS CETAK BERSIH)                                      -->
+  <!-- ===================================================================== -->
+  <div id="print-area"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // Konfigurasi PDF.js Worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // =========================================================================
+    // 1. KONSTANTA & DATA MASTER 12 KUA KABUPATEN PASANGKAYU
+    // =========================================================================
+    const KUA_LIST = [
+      'Pasangkayu', 'Sarudu', 'Baras', 'Bambalamotu',
+      'Tikke Raya', 'Sarjo', 'Duripoku', 'Dapurang',
+      'Bulutaba', 'Pedongga', 'Bambaira', 'Lariang'
+    ];
+
+    const AKUN_META = {
+      '521111': { nama: 'Belanja Keperluan Perkantoran', subs: ['Keperluan Sehari-hari', 'Jamuan Tamu'] },
+      '522111': { nama: 'Belanja Langganan Listrik', subs: ['Listrik'] },
+      '522112': { nama: 'Belanja Langganan Telepon', subs: ['Langganan Internet'] }
+    };
+
+    const STORAGE_KEY = 'SIP_BOP_KUA_PASANGKAYU_V1';
+
+    function getDefaultPasswords() {
+      return {
+        admin: 'admin123',
+        kua: {
+          'Pasangkayu': 'kua-pasangkayu',
+          'Sarudu': 'kua-sarudu',
+          'Baras': 'kua-baras',
+          'Bambalamotu': 'kua-bambalamotu',
+          'Tikke Raya': 'kua-tikkeraya',
+          'Sarjo': 'kua-sarjo',
+          'Duripoku': 'kua-duripoku',
+          'Dapurang': 'kua-dapurang',
+          'Bulutaba': 'kua-bulutaba',
+          'Pedongga': 'kua-pedongga',
+          'Bambaira': 'kua-bambaira',
+          'Lariang': 'kua-lariang'
+        }
+      };
+    }
+
+    function getDefaultRabStatus() {
+      const st = {};
+      KUA_LIST.forEach(k => { st[k] = 'Draft'; });
+      st['Bulutaba'] = 'Diajukan';
+      return st;
+    }
+
+    // Data awal resmi dari Laporan Ketersediaan Dana Detail TA 2026 (Periode November 2026)
+    function getDefaultPaguData() {
+      const raw = {
+        '521111|Keperluan Sehari-hari': {
+          'Pasangkayu': [8399000, 994000], 'Sarudu': [8430000, 1350000], 'Baras': [8008000, 1176000],
+          'Bambalamotu': [8431000, 1430000], 'Tikke Raya': [16652000, 3084000], 'Sarjo': [5687000, 687000],
+          'Duripoku': [9431000, 1760000], 'Dapurang': [7628000, 1558000], 'Bulutaba': [7787000, 476000],
+          'Pedongga': [4873000, 596000], 'Bambaira': [6685000, 1525000], 'Lariang': [9000000, 735000]
+        },
+        '521111|Jamuan Tamu': {
+          'Pasangkayu': [4000000, 0], 'Sarudu': [6000000, 1150000], 'Baras': [6820000, 1197000],
+          'Bambalamotu': [3600000, 550000], 'Tikke Raya': [8000000, 2505000], 'Sarjo': [2090000, 350000],
+          'Duripoku': [6000000, 1200000], 'Dapurang': [6000000, 810000], 'Bulutaba': [7000000, 1200000],
+          'Pedongga': [6000000, 700000], 'Bambaira': [7000000, 795000], 'Lariang': [6393000, 1703000]
+        },
+        '522111|Listrik': {
+          'Pasangkayu': [2160000, 46163], 'Sarudu': [2400000, 1100000], 'Baras': [2745000, 465000],
+          'Bambalamotu': [3600000, 600000], 'Tikke Raya': [3000000, 522000], 'Sarjo': [1800000, 100000],
+          'Duripoku': [2400000, 110000], 'Dapurang': [2400000, 700000], 'Bulutaba': [2040000, 340000],
+          'Pedongga': [2400000, 200000], 'Bambaira': [6000000, 1200000], 'Lariang': [3000000, 440000]
+        },
+        '522112|Langganan Internet': {
+          'Pasangkayu': [6000000, 1000000], 'Sarudu': [3600000, 600000], 'Baras': [2400000, 400000],
+          'Bambalamotu': [3600000, 650000], 'Tikke Raya': [6000000, 1200000], 'Sarjo': [3000000, 500000],
+          'Duripoku': [3600000, 750000], 'Dapurang': [2400000, 400000], 'Bulutaba': [2400000, 400000],
+          'Pedongga': [3600000, 600000], 'Bambaira': [6000000, 1000000], 'Lariang': [2400000, 300000]
+        }
+      };
+
+      const pagu = {};
+      KUA_LIST.forEach(kua => {
+        pagu[kua] = {};
+        Object.keys(raw).forEach(key => {
+          const [revisi, sisa] = raw[key][kua];
+          pagu[kua][key] = { revisi, realisasi: revisi - sisa, sisa };
+        });
+      });
+      return pagu;
+    }
+
+    function getDefaultKuaProfiles() {
+      const profiles = {};
+      KUA_LIST.forEach(kua => {
+        profiles[kua] = {
+          tglRab: '1 Desember 2026',
+          kepalaNama: 'Kepala KUA Kec. ' + kua,
+          kepalaNip: '19....................',
+          pengelolaNama: 'Pengelola BOP KUA ' + kua,
+          pengelolaNip: '19....................'
+        };
+      });
+      // Data resmi KUA Bulutaba
+      profiles['Bulutaba'] = {
+        tglRab: '1 Desember 2026',
+        kepalaNama: 'Asep Saefulloh, S.Pd.I., M.Pd.',
+        kepalaNip: '197707042007011025',
+        pengelolaNama: 'Umi Hasanah, S.Pd.I',
+        pengelolaNip: '197011292014112002'
+      };
+      return profiles;
+    }
+
+    function getDefaultRabs() {
+      const rabs = {};
+      KUA_LIST.forEach(kua => { rabs[kua] = []; });
+      // Preload RAB Desember 2026 KUA Bulutaba (Total Rp 1.170.000)
+      rabs['Bulutaba'] = [
+        { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'Kertas HVS', toko: 'Kios Azzahrah', vol: 1, satuan: 'Rim', harga: 80000 },
+        { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'Kertas Jilid', toko: 'Kios Azzahrah', vol: 1, satuan: 'Pack', harga: 80000 },
+        { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'Penggaris', toko: 'Kios Azzahrah', vol: 1, satuan: 'Buah', harga: 15000 },
+        { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'Lem Fox', toko: 'Kios Azzahrah', vol: 1, satuan: 'Buah', harga: 25000 },
+        { akun: '521111', sub: 'Jamuan Tamu', nama: 'Air Gelas Usna', toko: 'Toko Dua Putri', vol: 6, satuan: 'Dos', harga: 22000 },
+        { akun: '521111', sub: 'Jamuan Tamu', nama: 'Air Le Minerale', toko: 'Toko Dua Putri', vol: 14, satuan: 'Botol', harga: 5000 },
+        { akun: '521111', sub: 'Jamuan Tamu', nama: 'Tissu', toko: 'Toko Dua Putri', vol: 2, satuan: 'Buah', harga: 15000 },
+        { akun: '521111', sub: 'Jamuan Tamu', nama: 'Nasi Kotak', toko: 'Toko Dua Putri', vol: 14, satuan: 'Dos', harga: 25000 },
+        { akun: '521111', sub: 'Jamuan Tamu', nama: 'Buah Jeruk', toko: 'Toko Dua Putri', vol: 1, satuan: 'Kilo', harga: 18000 },
+        { akun: '522111', sub: 'Listrik', nama: 'Pulsa Listrik', toko: 'Koperasi Al-Hikmah', vol: 1, satuan: 'Bulan', harga: 170000 },
+        { akun: '522112', sub: 'Langganan Internet', nama: 'Belanja Internet', toko: 'Koperasi Al-Hikmah', vol: 1, satuan: 'Bulan', harga: 200000 }
+      ];
+      return rabs;
+    }
+
+    function getDefaultSpby() {
+      return {
+        scope: 'ALL',
+        tanggal: '08/12/2026',
+        nomor: '012/SPBy/BOP-KUA/XII/2026',
+        nominalOverride: '',
+        penerima: 'Muhammad Idris, S.Ag. Dkk',
+        nipPenerima: '19751110 201101 1 001',
+        untuk: 'Biaya Operasional 12 KUA Kecamatan Periode Bulan Desember 2026',
+        dasar1: 'Kuitansi / Bukti Pembayaran',
+        dasar2: 'Nota / Bukti Penerimaan Barang / Jasa',
+        mak: '521111, 522111, 522112',
+        kode: '2125.EBA.994.002.D',
+        ppkNama: 'Risman, SE',
+        ppkNip: '198703012011011005',
+        bendNama: 'Abdul Majid',
+        bendNip: '198409162009121004'
+      };
+    }
+
+    // State Global
+    let state = {
+      auth: { loggedIn: false, role: null, kua: null },
+      role: 'admin',
+      adminTab: 'pagu',
+      activeKua: 'Bulutaba',
+      bulan: 'Desember',
+      tahun: '2026',
+      paguSource: 'Preloaded: FA Detail Nov 2026',
+      pagu: getDefaultPaguData(),
+      profiles: getDefaultKuaProfiles(),
+      rabs: getDefaultRabs(),
+      rabStatus: getDefaultRabStatus(),
+      passwords: getDefaultPasswords(),
+      spby: getDefaultSpby()
+    };
+
+    let currentLoginMode = 'admin';
+
+    // =========================================================================
+    // 2. UTILITAS FORMATTER & TERBILANG RUPIAH
+    // =========================================================================
+    function formatRp(num) {
+      const n = Math.round(Number(num) || 0);
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function formatNum(num) {
+      const n = Math.round(Number(num) || 0);
+      return n === 0 ? '-' : n.toLocaleString('id-ID');
+    }
+
+    function terbilang(n) {
+      n = Math.floor(Math.abs(Number(n) || 0));
+      if (n === 0) return 'Nol';
+      const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+      function convert(x) {
+        if (x < 12) return satuan[x];
+        if (x < 20) return convert(x - 10) + ' Belas';
+        if (x < 100) return convert(Math.floor(x / 10)) + ' Puluh' + (x % 10 ? ' ' + convert(x % 10) : '');
+        if (x < 200) return 'Seratus' + (x % 100 ? ' ' + convert(x % 100) : '');
+        if (x < 1000) return convert(Math.floor(x / 100)) + ' Ratus' + (x % 100 ? ' ' + convert(x % 100) : '');
+        if (x < 2000) return 'Seribu' + (x % 1000 ? ' ' + convert(x % 1000) : '');
+        if (x < 1000000) return convert(Math.floor(x / 1000)) + ' Ribu' + (x % 1000 ? ' ' + convert(x % 1000) : '');
+        if (x < 1000000000) return convert(Math.floor(x / 1000000)) + ' Juta' + (x % 1000000 ? ' ' + convert(x % 1000000) : '');
+        return convert(Math.floor(x / 1000000000)) + ' Miliar' + (x % 1000000000 ? ' ' + convert(x % 1000000000) : '');
+      }
+      return convert(n).replace(/\s+/g, ' ').trim();
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-700 text-white'
+        : type === 'warning'
+        ? 'bg-amber-600 text-white'
+        : 'bg-kemenag-800 text-white';
+      el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all`;
+      el.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { console.error('Gagal menyimpan localStorage', e); }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = {
+            ...state,
+            ...parsed,
+            auth: { loggedIn: false, role: null, kua: null },
+            passwords: parsed.passwords || getDefaultPasswords(),
+            rabStatus: parsed.rabStatus || getDefaultRabStatus()
+          };
+        }
+      } catch (e) { console.error('Gagal memuat localStorage', e); }
+    }
+
+    // =========================================================================
+    // 2B. AUTENTIKASI LOGIN / LOGOUT & MANAJEMEN PASSWORD
+    // =========================================================================
+    function setLoginMode(mode) {
+      currentLoginMode = mode;
+      const btnAdmin = document.getElementById('login-mode-admin');
+      const btnKua = document.getElementById('login-mode-kua');
+      const kuaWrap = document.getElementById('login-kua-wrapper');
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-password').value = '';
+
+      if (mode === 'admin') {
+        btnAdmin.className = 'flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold transition-all bg-kemenag-700 text-white shadow-sm';
+        btnKua.className = 'flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+        kuaWrap.classList.add('hidden');
+      } else {
+        btnKua.className = 'flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold transition-all bg-kemenag-700 text-white shadow-sm';
+        btnAdmin.className = 'flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+        kuaWrap.classList.remove('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function togglePasswordVisibility(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        if (icon) icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        inp.type = 'password';
+        if (icon) icon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleDefaultPassAccordion() {
+      const content = document.getElementById('default-pass-content');
+      const chev = document.getElementById('accordion-chevron');
+      content.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+      const errText = document.getElementById('login-error-text');
+
+      if (currentLoginMode === 'admin') {
+        if (pass === state.passwords.admin) {
+          state.auth = { loggedIn: true, role: 'admin', kua: null };
+          state.role = 'admin';
+          errBox.classList.add('hidden');
+          enterAppAfterLogin();
+          showToast('Berhasil masuk sebagai Admin Satker.');
+        } else {
+          errText.textContent = 'Password Admin Satker salah. Silakan periksa kembali.';
+          errBox.classList.remove('hidden');
+        }
+      } else {
+        const selectedKua = document.getElementById('login-kua-select').value;
+        const expected = state.passwords.kua[selectedKua];
+        if (pass === expected) {
+          state.auth = { loggedIn: true, role: 'kua', kua: selectedKua };
+          state.role = 'kua';
+          state.activeKua = selectedKua;
+          errBox.classList.add('hidden');
+          enterAppAfterLogin();
+          showToast(`Berhasil masuk sebagai Operator KUA ${selectedKua}.`);
+        } else {
+          errText.textContent = `Password untuk Operator KUA ${selectedKua} salah.`;
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    function enterAppAfterLogin() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('app-header').classList.remove('hidden');
+      document.getElementById('app-main').classList.remove('hidden');
+
+      const label = document.getElementById('active-account-label');
+      if (state.auth.role === 'admin') {
+        label.textContent = 'Admin Satker (Kemenag Kab. Pasangkayu)';
+        document.getElementById('view-admin').classList.remove('hidden');
+        document.getElementById('view-kua').classList.add('hidden');
+        switchAdminTab(state.adminTab || 'pagu');
+      } else {
+        label.textContent = `Operator KUA ${state.auth.kua}`;
+        document.getElementById('view-kua').classList.remove('hidden');
+        document.getElementById('view-admin').classList.add('hidden');
+        renderKuaView();
+      }
+      lucide.createIcons();
+    }
+
+    function handleLogout() {
+      state.auth = { loggedIn: false, role: null, kua: null };
+      document.getElementById('app-header').classList.add('hidden');
+      document.getElementById('app-main').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-error').classList.add('hidden');
+      showToast('Anda telah keluar. Silakan login kembali.');
+      lucide.createIcons();
+    }
+
+    function renderPasswordTab() {
+      document.getElementById('new-admin-pass').value = '';
+      const tbody = document.getElementById('password-kua-table-body');
+      tbody.innerHTML = KUA_LIST.map((kua, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 text-center font-medium text-slate-500">${idx + 1}</td>
+          <td class="px-4 py-2.5 font-bold text-slate-800">KUA ${kua}</td>
+          <td class="px-4 py-2.5">
+            <input id="pass-kua-input-${idx}" type="text" value="${state.passwords.kua[kua] || ''}"
+              class="w-full max-w-[200px] border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-xs focus:ring-2 focus:ring-kemenag-600 focus:outline-none" />
+          </td>
+          <td class="px-4 py-2.5 text-center">
+            <button onclick="saveKuaPassword('${kua}', ${idx})" class="px-3 py-1.5 rounded-lg bg-kemenag-700 hover:bg-kemenag-800 text-white text-[11px] font-semibold">
+              Simpan
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function saveAdminPassword(e) {
+      e.preventDefault();
+      const val = document.getElementById('new-admin-pass').value.trim();
+      if (val.length < 4) { showToast('Password minimal 4 karakter.', 'error'); return; }
+      state.passwords.admin = val;
+      saveState();
+      document.getElementById('new-admin-pass').value = '';
+      showToast('Password Admin Satker berhasil diperbarui.');
+    }
+
+    function saveKuaPassword(kua, idx) {
+      const val = document.getElementById(`pass-kua-input-${idx}`).value.trim();
+      if (val.length < 4) { showToast('Password minimal 4 karakter.', 'error'); return; }
+      state.passwords.kua[kua] = val;
+      saveState();
+      showToast(`Password Operator KUA ${kua} berhasil diperbarui.`);
+    }
+
+    function resetAllPasswords() {
+      state.passwords = getDefaultPasswords();
+      saveState();
+      renderPasswordTab();
+      showToast('Seluruh password dikembalikan ke pengaturan default.');
+    }
+
+    // Normalisasi nama KUA dari PDF (termasuk alias Doripoku -> Duripoku, Bulu Taba -> Bulutaba, Bambalamoatu -> Bambalamotu)
+    function normalizeKuaName(raw) {
+      if (!raw) return null;
+      const s = raw.toLowerCase().replace(/kua/g, '').replace(/[^a-z\s]/g, '').trim();
+      if (s.includes('pasangkayu')) return 'Pasangkayu';
+      if (s.includes('sarudu')) return 'Sarudu';
+      if (s.includes('baras')) return 'Baras';
+      if (s.includes('bambalamo')) return 'Bambalamotu';
+      if (s.includes('tikke')) return 'Tikke Raya';
+      if (s.includes('sarjo')) return 'Sarjo';
+      if (s.includes('doripoku') || s.includes('duripoku')) return 'Duripoku';
+      if (s.includes('dapurang')) return 'Dapurang';
+      if (s.includes('bulu') && s.includes('taba')) return 'Bulutaba';
+      if (s.includes('pedongga')) return 'Pedongga';
+      if (s.includes('bambaira')) return 'Bambaira';
+      if (s.includes('lariang')) return 'Lariang';
+      return null;
+    }
+
+    // =========================================================================
+    // 3. NAVIGASI PERAN & TAB
+    // =========================================================================
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      ['pagu', 'monitoring', 'spby', 'rekap', 'passwords'].forEach(t => {
+        const panel = document.getElementById('admin-tab-' + t);
+        const btn = document.getElementById('tab-btn-' + t);
+        if (!panel || !btn) return;
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'admin-tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-kemenag-700 text-white shadow-sm transition-all';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'admin-tab-btn flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-all';
+        }
+      });
+      if (tab === 'pagu') renderPaguTab();
+      if (tab === 'monitoring') renderMonitoringTab();
+      if (tab === 'spby') renderSpbyTab();
+      if (tab === 'rekap') renderRekapPreview();
+      if (tab === 'passwords') renderPasswordTab();
+      saveState();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. PDF PARSER (PDF.js) — LAPORAN KETERSEDIAAN DANA DETAIL (16 SEGMEN)
+    // =========================================================================
+    function initPdfDropzone() {
+      const dz = document.getElementById('pdf-dropzone');
+      const input = document.getElementById('pdf-file-input');
+      dz.addEventListener('click', () => input.click());
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('bg-emerald-100/70', 'border-kemenag-700'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('bg-emerald-100/70', 'border-kemenag-700'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('bg-emerald-100/70', 'border-kemenag-700');
+        if (e.dataTransfer.files[0]) processPdfFile(e.dataTransfer.files[0]);
+      });
+      input.addEventListener('change', e => {
+        if (e.target.files[0]) processPdfFile(e.target.files[0]);
+        e.target.value = '';
+      });
+    }
+
+    async function processPdfFile(file) {
+      if (!window.pdfjsLib) {
+        showToast('Library PDF.js belum siap. Periksa koneksi internet.', 'error');
+        return;
+      }
+      const loader = document.getElementById('pdf-loading');
+      loader.classList.remove('hidden');
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        let fullLines = [];
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          // Kelompokkan item teks berdasarkan posisi Y agar menjadi baris tabel yang utuh
+          const rowsMap = new Map();
+          content.items.forEach(item => {
+            const y = Math.round(item.transform[5] / 3) * 3;
+            if (!rowsMap.has(y)) rowsMap.set(y, []);
+            rowsMap.get(y).push({ x: item.transform[4], str: item.str });
+          });
+          const sortedYs = Array.from(rowsMap.keys()).sort((a, b) => b - a);
+          sortedYs.forEach(y => {
+            const line = rowsMap.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+            if (line) fullLines.push(line);
+          });
+        }
+
+        // Ekstrak blok 002.0D Operasional KUA
+        let inOperasionalKua = false;
+        let currentAkun = null;
+        let parsedCount = 0;
+        const newPagu = JSON.parse(JSON.stringify(state.pagu));
+
+        for (const line of fullLines) {
+          if (/002\.0D/i.test(line) || /Operasional KUA/i.test(line)) {
+            inOperasionalKua = true;
+            continue;
+          }
+          if (inOperasionalKua && /002\.0[E-Z]/i.test(line)) {
+            inOperasionalKua = false;
+            continue;
+          }
+          if (!inOperasionalKua) continue;
+
+          // Deteksi Kode Akun 6 digit (521111, 522111, 522112)
+          const akunMatch = line.match(/\b(521111|522111|522112|522141|523111)\b/);
+          if (akunMatch) currentAkun = akunMatch[1];
+
+          // Deteksi baris item 6-digit (000107. ...) yang memuat nama KUA di dalam kurung
+          const kuaMatch = line.match(/\(([^)]*kua[^)]*)\)/i);
+          if (currentAkun && kuaMatch && ['521111', '522111', '522112'].includes(currentAkun)) {
+            const kuaName = normalizeKuaName(kuaMatch[1]);
+            if (!kuaName) continue;
+
+            // Tentukan Sub-Uraian
+            let sub = null;
+            if (currentAkun === '521111') {
+              if (/jamuan/i.test(line)) sub = 'Jamuan Tamu';
+              else if (/sehari/i.test(line)) sub = 'Keperluan Sehari-hari';
+            } else if (currentAkun === '522111') {
+              sub = 'Listrik';
+            } else if (currentAkun === '522112') {
+              sub = 'Langganan Internet';
+            }
+            if (!sub) continue;
+
+            // Ambil angka-angka format ribuan (misal 8,399,000 atau 0) setelah nama item
+            const nums = line.match(/\b\d{1,3}(?:,\d{3})+\b|\b0\b/g);
+            if (nums && nums.length >= 2) {
+              const parseIntClean = s => parseInt(s.replace(/,/g, ''), 10) || 0;
+              const revisi = parseIntClean(nums[0]);
+              const sisa = parseIntClean(nums[nums.length - 1]);
+              const key = `${currentAkun}|${sub}`;
+              if (!newPagu[kuaName]) newPagu[kuaName] = {};
+              newPagu[kuaName][key] = { revisi, realisasi: Math.max(0, revisi - sisa), sisa };
+              parsedCount++;
+            }
+          }
+        }
+
+        if (parsedCount > 0) {
+          state.pagu = newPagu;
+          state.paguSource = `PDF: ${file.name} (${parsedCount} item terbaca)`;
+          saveState();
+          renderPaguTab();
+          showToast(`Berhasil membaca ${parsedCount} rincian pagu KUA dari PDF!`);
+        } else {
+          showToast('Tidak ditemukan blok 002.0D Operasional KUA pada PDF ini. Pastikan file adalah Laporan FA Detail SAKTI.', 'warning');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memproses file PDF: ' + err.message, 'error');
+      } finally {
+        loader.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDER TAB 1 (PAGU)
+    // =========================================================================
+    function renderPaguTab() {
+      document.getElementById('pagu-source-badge').innerHTML = `<i data-lucide="database" class="w-3.5 h-3.5"></i><span>${state.paguSource}</span>`;
+
+      let totalRevisi = 0, totalRealisasi = 0, totalSisa = 0;
+      KUA_LIST.forEach(kua => {
+        Object.values(state.pagu[kua] || {}).forEach(p => {
+          totalRevisi += p.revisi;
+          totalRealisasi += p.realisasi;
+          totalSisa += p.sisa;
+        });
+      });
+
+      const persen = totalRevisi ? ((totalRealisasi / totalRevisi) * 100).toFixed(2) : '0.00';
+      document.getElementById('pagu-summary-cards').innerHTML = `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Total Pagu Revisi (002.0D)</p>
+          <p class="text-lg font-extrabold text-slate-900 mt-1">${formatRp(totalRevisi)}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Realisasi s.d. Periode Lalu</p>
+          <p class="text-lg font-extrabold text-kemenag-700 mt-1">${formatRp(totalRealisasi)}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200 bg-emerald-50/50 shadow-sm">
+          <p class="text-xs text-kemenag-800 font-semibold">Sisa Anggaran Tersedia</p>
+          <p class="text-lg font-extrabold text-kemenag-900 mt-1">${formatRp(totalSisa)}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Persentase Serapan</p>
+          <p class="text-lg font-extrabold text-emas-600 mt-1">${persen}%</p>
+        </div>
+      `;
+
+      renderPaguTable();
+      lucide.createIcons();
+    }
+
+    function renderPaguTable() {
+      const filterKua = document.getElementById('filter-pagu-kua').value;
+      const filterAkun = document.getElementById('filter-pagu-akun').value;
+      const tbody = document.getElementById('pagu-table-body');
+      let html = '';
+
+      KUA_LIST.forEach(kua => {
+        if (filterKua !== 'ALL' && filterKua !== kua) return;
+        const kuaPagu = state.pagu[kua] || {};
+        Object.keys(kuaPagu).forEach(key => {
+          const [akun, sub] = key.split('|');
+          if (filterAkun !== 'ALL' && filterAkun !== akun) return;
+          const p = kuaPagu[key];
+          html += `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-2.5 font-semibold text-slate-800">KUA ${kua}</td>
+              <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-md bg-slate-100 font-mono font-semibold text-slate-700">${akun}</span></td>
+              <td class="px-4 py-2.5 text-slate-600">${sub}</td>
+              <td class="px-4 py-2.5 text-right font-mono text-slate-700">${formatRp(p.revisi)}</td>
+              <td class="px-4 py-2.5 text-right font-mono text-slate-500">${formatRp(p.realisasi)}</td>
+              <td class="px-4 py-2.5 text-right font-mono font-bold text-kemenag-800">${formatRp(p.sisa)}</td>
+            </tr>
+          `;
+        });
+      });
+      tbody.innerHTML = html || `<tr><td colspan="6" class="text-center py-6 text-slate-400">Tidak ada data sesuai filter.</td></tr>`;
+    }
+
+    // =========================================================================
+    // 6. KALKULASI RAB & TAB 2 (MONITORING)
+    // =========================================================================
+    function getKuaRabTotals(kua) {
+      const items = state.rabs[kua] || [];
+      const bySub = {
+        '521111|Keperluan Sehari-hari': 0,
+        '521111|Jamuan Tamu': 0,
+        '522111|Listrik': 0,
+        '522112|Langganan Internet': 0
+      };
+      items.forEach(it => {
+        const key = `${it.akun}|${it.sub}`;
+        const jml = Math.round((Number(it.vol) || 0) * (Number(it.harga) || 0));
+        if (bySub[key] !== undefined) bySub[key] += jml;
+      });
+      const a521111 = bySub['521111|Keperluan Sehari-hari'] + bySub['521111|Jamuan Tamu'];
+      const a522111 = bySub['522111|Listrik'];
+      const a522112 = bySub['522112|Langganan Internet'];
+      return { bySub, a521111, a522111, a522112, total: a521111 + a522111 + a522112, count: items.length };
+    }
+
+    function renderMonitoringTab() {
+      const tbody = document.getElementById('monitoring-table-body');
+      const tfoot = document.getElementById('monitoring-table-foot');
+      let html = '';
+      let sum521111 = 0, sum522111 = 0, sum522112 = 0, grandTotal = 0;
+
+      KUA_LIST.forEach((kua, idx) => {
+        const t = getKuaRabTotals(kua);
+        sum521111 += t.a521111;
+        sum522111 += t.a522111;
+        sum522112 += t.a522112;
+        grandTotal += t.total;
+
+        const st = state.rabStatus[kua] || 'Draft';
+        const badgeStyle = st === 'Disetujui'
+          ? 'bg-emerald-100 text-kemenag-800'
+          : st === 'Diajukan'
+          ? 'bg-blue-100 text-blue-800'
+          : st === 'Revisi'
+          ? 'bg-rose-100 text-rose-800'
+          : 'bg-slate-100 text-slate-600';
+
+        const statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${badgeStyle} font-semibold text-[11px]">${st} (${t.count})</span>`;
+
+        html += `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-center font-medium text-slate-500">${idx + 1}</td>
+            <td class="px-4 py-3 font-bold text-slate-800">KUA ${kua}</td>
+            <td class="px-4 py-3 text-center">${statusBadge}</td>
+            <td class="px-4 py-3 text-right font-mono">${formatNum(t.a521111)}</td>
+            <td class="px-4 py-3 text-right font-mono">${formatNum(t.a522111)}</td>
+            <td class="px-4 py-3 text-right font-mono">${formatNum(t.a522112)}</td>
+            <td class="px-4 py-3 text-right font-mono font-bold text-kemenag-900">${formatRp(t.total)}</td>
+            <td class="px-4 py-3 text-center">
+              <div class="inline-flex flex-wrap justify-center items-center gap-1">
+                <button onclick="setRabStatus('${kua}','Disetujui')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold" title="Setujui RAB">Setujui</button>
+                <button onclick="setRabStatus('${kua}','Revisi')" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold" title="Minta Revisi">Revisi</button>
+                <button onclick="openAdminRabModal('${kua}')" class="px-2 py-1 rounded-lg bg-kemenag-700 hover:bg-kemenag-800 text-white text-[11px] font-semibold inline-flex items-center gap-1">
+                  <i data-lucide="eye" class="w-3 h-3"></i> RAB
+                </button>
+                <button onclick="exportRabExcel('${kua}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-kemenag-800 border border-emerald-200 text-[11px] font-semibold">
+                  Excel
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="3" class="px-4 py-3 text-right uppercase">Total Pengajuan 12 KUA</td>
+          <td class="px-4 py-3 text-right font-mono">${formatRp(sum521111)}</td>
+          <td class="px-4 py-3 text-right font-mono">${formatRp(sum522111)}</td>
+          <td class="px-4 py-3 text-right font-mono">${formatRp(sum522112)}</td>
+          <td class="px-4 py-3 text-right font-mono text-sm">${formatRp(grandTotal)}</td>
+          <td></td>
+        </tr>
+      `;
+      lucide.createIcons();
+    }
+
+    function setRabStatus(kua, status) {
+      state.rabStatus[kua] = status;
+      saveState();
+      renderMonitoringTab();
+      showToast(`Status RAB KUA ${kua} diubah menjadi: ${status}`);
+    }
+
+    function submitKuaRabToAdmin() {
+      const kua = state.activeKua;
+      if (!state.rabs[kua] || state.rabs[kua].length === 0) {
+        showToast('Tambahkan minimal 1 item belanja sebelum mengajukan RAB.', 'warning');
+        return;
+      }
+      state.rabStatus[kua] = 'Diajukan';
+      saveState();
+      renderKuaView();
+      showToast(`RAB KUA ${kua} berhasil diajukan ke Admin Satker.`);
+    }
+
+    // Simulasi 12 KUA (Total persis Rp 20.409.000 termasuk Bulutaba Rp 1.170.000)
+    function loadSimulasi12Kua() {
+      const sim = {
+        'Pasangkayu': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'ATK & Kertas HVS Kantor', toko: 'Toko Sinar Pasangkayu', vol: 1, satuan: 'Paket', harga: 800000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Tagihan Listrik KUA', toko: 'Loket PLN Pasangkayu', vol: 1, satuan: 'Bulan', harga: 45000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet Kantor', toko: 'Telkom IndiHome', vol: 1, satuan: 'Bulan', harga: 500000 }
+        ],
+        'Sarudu': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'ATK & Perlengkapan Kantor', toko: 'Toko Berkah Sarudu', vol: 1, satuan: 'Paket', harga: 700000 },
+          { akun: '521111', sub: 'Jamuan Tamu', nama: 'Konsumsi & Jamuan Tamu', toko: 'Warung Maju Sarudu', vol: 1, satuan: 'Paket', harga: 500000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Token Listrik Kantor', toko: 'Kios Sarudu', vol: 1, satuan: 'Bulan', harga: 150000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet', toko: 'Telkom IndiHome', vol: 1, satuan: 'Bulan', harga: 300000 }
+        ],
+        'Baras': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'ATK & Kebersihan Kantor', toko: 'Toko Baras Jaya', vol: 1, satuan: 'Paket', harga: 650000 },
+          { akun: '521111', sub: 'Jamuan Tamu', nama: 'Snack & Minuman Tamu', toko: 'Toko Baras Jaya', vol: 1, satuan: 'Paket', harga: 600000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Token Listrik Kantor', toko: 'Loket PLN Baras', vol: 1, satuan: 'Bulan', harga: 228000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet', toko: 'Telkom IndiHome', vol: 1, satuan: 'Bulan', harga: 200000 }
+        ],
+        'Bambalamotu': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'ATK & Perlengkapan Harian', toko: 'Toko Amanah', vol: 1, satuan: 'Paket', harga: 800000 },
+          { akun: '521111', sub: 'Jamuan Tamu', nama: 'Jamuan Tamu Bulanan', toko: 'Toko Amanah', vol: 1, satuan: 'Paket', harga: 300000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Pulsa Listrik Kantor', toko: 'Kios Bambalamotu', vol: 1, satuan: 'Bulan', harga: 300000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet', toko: 'Telkom IndiHome', vol: 1, satuan: 'Bulan', harga: 350000 }
+        ],
+        'Tikke Raya': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'Pengadaan ATK & Bahan Kantor', toko: 'Toko Tikke Mandiri', vol: 1, satuan: 'Paket', harga: 1500000 },
+          { akun: '521111', sub: 'Jamuan Tamu', nama: 'Konsumsi & Jamuan Tamu', toko: 'Catering Tikke', vol: 1, satuan: 'Paket', harga: 1200000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Pulsa Listrik Kantor', toko: 'Loket PLN Tikke', vol: 1, satuan: 'Bulan', harga: 250000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet', toko: 'Telkom IndiHome', vol: 1, satuan: 'Bulan', harga: 600000 }
+        ],
+        'Sarjo': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'ATK & Keperluan Harian', toko: 'Toko Sarjo Indah', vol: 1, satuan: 'Paket', harga: 500000 },
+          { akun: '521111', sub: 'Jamuan Tamu', nama: 'Minuman & Snack Tamu', toko: 'Toko Sarjo Indah', vol: 1, satuan: 'Paket', harga: 200000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Token Listrik', toko: 'Kios Sarjo', vol: 1, satuan: 'Bulan', harga: 100000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet', toko: 'Telkom IndiHome', vol: 1, satuan: 'Bulan', harga: 250000 }
+        ],
+        'Duripoku': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'ATK & Kertas Kantor', toko: 'Toko Duripoku', vol: 1, satuan: 'Paket', harga: 880000 },
+          { akun: '521111', sub: 'Jamuan Tamu', nama: 'Konsumsi Tamu KUA', toko: 'Toko Duripoku', vol: 1, satuan: 'Paket', harga: 600000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Pulsa Listrik', toko: 'Kios Duripoku', vol: 1, satuan: 'Bulan', harga: 110000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet', toko: 'Provider Internet', vol: 1, satuan: 'Bulan', harga: 300000 }
+        ],
+        'Dapurang': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'ATK & Perlengkapan Kantor', toko: 'Toko Dapurang', vol: 1, satuan: 'Paket', harga: 600000 },
+          { akun: '521111', sub: 'Jamuan Tamu', nama: 'Jamuan Tamu Kantor', toko: 'Toko Dapurang', vol: 1, satuan: 'Paket', harga: 650000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Token Listrik', toko: 'Kios Dapurang', vol: 1, satuan: 'Bulan', harga: 200000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet', toko: 'Provider Internet', vol: 1, satuan: 'Bulan', harga: 200000 }
+        ],
+        'Pedongga': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'ATK & Kertas HVS', toko: 'Toko Pedongga', vol: 1, satuan: 'Paket', harga: 455000 },
+          { akun: '521111', sub: 'Jamuan Tamu', nama: 'Jamuan Tamu Bulanan', toko: 'Toko Pedongga', vol: 1, satuan: 'Paket', harga: 550000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Token Listrik', toko: 'Kios Pedongga', vol: 1, satuan: 'Bulan', harga: 200000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet', toko: 'Telkom IndiHome', vol: 1, satuan: 'Bulan', harga: 300000 }
+        ],
+        'Bambaira': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'ATK & Keperluan Kantor', toko: 'Toko Bambaira', vol: 1, satuan: 'Paket', harga: 521000 },
+          { akun: '521111', sub: 'Jamuan Tamu', nama: 'Konsumsi Tamu KUA', toko: 'Toko Bambaira', vol: 1, satuan: 'Paket', harga: 650000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Pulsa Listrik', toko: 'Loket PLN Bambaira', vol: 1, satuan: 'Bulan', harga: 500000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet', toko: 'Telkom IndiHome', vol: 1, satuan: 'Bulan', harga: 500000 }
+        ],
+        'Lariang': [
+          { akun: '521111', sub: 'Keperluan Sehari-hari', nama: 'ATK & Perlengkapan', toko: 'Toko Lariang', vol: 1, satuan: 'Paket', harga: 400000 },
+          { akun: '521111', sub: 'Jamuan Tamu', nama: 'Air Mineral & Snack Tamu', toko: 'Toko Lariang', vol: 1, satuan: 'Paket', harga: 200000 },
+          { akun: '522111', sub: 'Listrik', nama: 'Token Listrik Kantor', toko: 'Kios Lariang', vol: 1, satuan: 'Bulan', harga: 200000 },
+          { akun: '522112', sub: 'Langganan Internet', nama: 'Langganan Internet', toko: 'Provider Internet', vol: 1, satuan: 'Bulan', harga: 200000 }
+        ]
+      };
+
+      Object.keys(sim).forEach(kua => {
+        state.rabs[kua] = sim[kua];
+        state.rabStatus[kua] = 'Diajukan';
+      });
+      // Pastikan Bulutaba tetap terisi
+      if (!state.rabs['Bulutaba'] || state.rabs['Bulutaba'].length === 0) {
+        state.rabs['Bulutaba'] = getDefaultRabs()['Bulutaba'];
+      }
+      state.rabStatus['Bulutaba'] = 'Diajukan';
+      saveState();
+      renderMonitoringTab();
+      showToast('Data simulasi 12 KUA (Total Rp 20.409.000) berhasil dimuat!');
+    }
+
+    function openConfirmReset() {
+      document.getElementById('modal-confirm-reset').classList.remove('hidden');
+    }
+
+    function executeResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.pagu = getDefaultPaguData();
+      state.profiles = getDefaultKuaProfiles();
+      state.rabs = getDefaultRabs();
+      state.rabStatus = getDefaultRabStatus();
+      state.spby = getDefaultSpby();
+      state.paguSource = 'Preloaded: FA Detail Nov 2026';
+      saveState();
+      closeModal('modal-confirm-reset');
+      renderMonitoringTab();
+      showToast('Data berhasil dikembalikan ke kondisi awal.');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. GENERATOR DOKUMEN RAB KUA (HTML PREVIEW + PRINT + EXCEL)
+    // =========================================================================
+    function buildRabHtml(kua) {
+      const prof = state.profiles[kua] || {};
+      const items = state.rabs[kua] || [];
+      const groups = [
+        { akun: '521111', akunNama: 'Belanja Keperluan Perkantoran', subs: ['Keperluan Sehari-hari', 'Jamuan Tamu'] },
+        { akun: '522111', akunNama: 'Belanja Langganan Listrik', subs: ['Listrik'] },
+        { akun: '522112', akunNama: 'Belanja Langganan Telepon/Internet', subs: ['Langganan Internet'] }
+      ];
+
+      let rowsHtml = '';
+      let no = 1;
+      let grandTotal = 0;
+
+      groups.forEach(g => {
+        const gItems = items.filter(i => i.akun === g.akun);
+        if (gItems.length === 0) return;
+
+        rowsHtml += `
+          <tr style="font-weight:bold; background:#f8fafc;">
+            <td style="text-align:center;">${no++}</td>
+            <td style="text-align:center;">${g.akun}</td>
+            <td colspan="6">${g.akunNama}</td>
+          </tr>
+        `;
+
+        g.subs.forEach((sub, sIdx) => {
+          const sItems = gItems.filter(i => i.sub === sub);
+          if (sItems.length === 0) return;
+          const subTotal = sItems.reduce((acc, it) => acc + Math.round(it.vol * it.harga), 0);
+          grandTotal += subTotal;
+
+          rowsHtml += `
+            <tr style="font-weight:bold;">
+              <td></td><td></td>
+              <td colspan="5">${sIdx + 1}. ${sub}</td>
+              <td style="text-align:right;">${formatRp(subTotal)}</td>
+            </tr>
+          `;
+
+          sItems.forEach(it => {
+            const jml = Math.round(it.vol * it.harga);
+            rowsHtml += `
+              <tr>
+                <td></td><td></td>
+                <td style="padding-left:18px;">- ${it.nama}</td>
+                <td>${it.toko}</td>
+                <td style="text-align:center;">${it.vol}</td>
+                <td style="text-align:center;">${it.satuan}</td>
+                <td style="text-align:right;">${formatRp(it.harga)}</td>
+                <td style="text-align:right;">${formatRp(jml)}</td>
+              </tr>
+            `;
+          });
+        });
+      });
+
+      if (!rowsHtml) {
+        rowsHtml = `<tr><td colspan="8" style="text-align:center; padding:16px; color:#64748b;">Belum ada item belanja yang diinput untuk KUA ${kua}.</td></tr>`;
+      }
+
+      return `
+        <div style="font-size:12px; line-height:1.4;">
+          <div style="text-align:center; font-weight:bold; font-size:14px; margin-bottom:14px; text-transform:uppercase;">
+            RENCANA ANGGARAN BIAYA OPERASIONAL<br/>
+            KANTOR URUSAN AGAMA KEC. ${kua.toUpperCase()}<br/>
+            BULAN ${state.bulan.toUpperCase()} TAHUN ANGGARAN ${state.tahun}
+          </div>
+
+          <table style="margin-bottom:12px; font-size:12px;">
+            <tr><td style="width:110px;">Kecamatan</td><td>: ${kua}</td></tr>
+            <tr><td>Kabupaten</td><td>: Pasangkayu</td></tr>
+            <tr><td>Provinsi</td><td>: Sulawesi Barat</td></tr>
+            <tr><td>Bulan</td><td>: ${state.bulan} ${state.tahun}</td></tr>
+          </table>
+
+          <table class="doc-table" style="font-size:11.5px;">
+            <thead>
+              <tr style="background:#e2e8f0; text-align:center; font-weight:bold;">
+                <th style="width:32px;">NO</th>
+                <th style="width:65px;">KODE AKUN</th>
+                <th>URAIAN</th>
+                <th style="width:125px;">NAMA TOKO</th>
+                <th style="width:40px;">VOL</th>
+                <th style="width:55px;">SATUAN</th>
+                <th style="width:90px;">HARGA SATUAN</th>
+                <th style="width:95px;">JUMLAH</th>
+              </tr>
+              <tr style="text-align:center; font-size:10px; font-style:italic; background:#f8fafc;">
+                <td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr style="font-weight:bold; background:#f1f5f9;">
+                <td colspan="7" style="text-align:center;">JUMLAH</td>
+                <td style="text-align:right;">${formatRp(grandTotal)}</td>
+              </tr>
+              <tr style="font-weight:bold; font-style:italic;">
+                <td colspan="8" style="text-align:center; padding:6px;">*** ${terbilang(grandTotal)} Rupiah ***</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table style="width:100%; margin-top:26px; font-size:12px;">
+            <tr>
+              <td style="width:50%; text-align:center; vertical-align:top;">
+                Mengetahui,<br/>Kepala KUA Kec. ${kua}<br/><br/><br/><br/>
+                <b><u>${prof.kepalaNama || ''}</u></b><br/>
+                NIP. ${prof.kepalaNip || ''}
+              </td>
+              <td style="width:50%; text-align:center; vertical-align:top;">
+                ${kua}, ${prof.tglRab || ''}<br/>Pengelola BOP KUA<br/><br/><br/><br/>
+                <b><u>${prof.pengelolaNama || ''}</u></b><br/>
+                NIP. ${prof.pengelolaNip || ''}
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function openAdminRabModal(kua) {
+      document.getElementById('modal-rab-title').textContent = `Pratinjau RAB — KUA Kecamatan ${kua}`;
+      document.getElementById('modal-rab-body').innerHTML = buildRabHtml(kua);
+      document.getElementById('modal-btn-print').onclick = () => printKuaRab(kua);
+      document.getElementById('modal-btn-excel').onclick = () => exportRabExcel(kua);
+      document.getElementById('modal-rab-preview').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function printKuaRab(kua) {
+      triggerPrint(buildRabHtml(kua), 'portrait');
+    }
+
+    // =========================================================================
+    // 8. TAB 3: SURAT PERINTAH BAYAR (SPBY) — EDITABLE
+    // =========================================================================
+    function renderSpbyTab() {
+      const s = state.spby;
+      document.getElementById('spby-scope').value = s.scope;
+      document.getElementById('spby-tanggal').value = s.tanggal;
+      document.getElementById('spby-nomor').value = s.nomor;
+      document.getElementById('spby-nominal-override').value = s.nominalOverride;
+      document.getElementById('spby-penerima').value = s.penerima;
+      document.getElementById('spby-nip-penerima').value = s.nipPenerima;
+      document.getElementById('spby-untuk').value = s.untuk;
+      document.getElementById('spby-dasar1').value = s.dasar1;
+      document.getElementById('spby-dasar2').value = s.dasar2;
+      document.getElementById('spby-mak').value = s.mak;
+      document.getElementById('spby-kode').value = s.kode;
+      document.getElementById('spby-ppk-nama').value = s.ppkNama;
+      document.getElementById('spby-ppk-nip').value = s.ppkNip;
+      document.getElementById('spby-bend-nama').value = s.bendNama;
+      document.getElementById('spby-bend-nip').value = s.bendNip;
+      renderSpbyPreview();
+    }
+
+    function onSpbyScopeChange() {
+      const scope = document.getElementById('spby-scope').value;
+      state.spby.scope = scope;
+      if (scope === 'ALL') {
+        state.spby.untuk = `Biaya Operasional 12 KUA Kecamatan Periode Bulan ${state.bulan} ${state.tahun}`;
+      } else {
+        state.spby.untuk = `Biaya Operasional KUA Kecamatan ${scope} Periode Bulan ${state.bulan} ${state.tahun}`;
+      }
+      document.getElementById('spby-untuk').value = state.spby.untuk;
+      updateSpbyFromForm();
+    }
+
+    function updateSpbyFromForm() {
+      state.spby = {
+        scope: document.getElementById('spby-scope').value,
+        tanggal: document.getElementById('spby-tanggal').value,
+        nomor: document.getElementById('spby-nomor').value,
+        nominalOverride: document.getElementById('spby-nominal-override').value,
+        penerima: document.getElementById('spby-penerima').value,
+        nipPenerima: document.getElementById('spby-nip-penerima').value,
+        untuk: document.getElementById('spby-untuk').value,
+        dasar1: document.getElementById('spby-dasar1').value,
+        dasar2: document.getElementById('spby-dasar2').value,
+        mak: document.getElementById('spby-mak').value,
+        kode: document.getElementById('spby-kode').value,
+        ppkNama: document.getElementById('spby-ppk-nama').value,
+        ppkNip: document.getElementById('spby-ppk-nip').value,
+        bendNama: document.getElementById('spby-bend-nama').value,
+        bendNip: document.getElementById('spby-bend-nip').value
+      };
+      saveState();
+      renderSpbyPreview();
+    }
+
+    function getSpbyNominal() {
+      if (state.spby.nominalOverride !== '' && !isNaN(Number(state.spby.nominalOverride))) {
+        return Number(state.spby.nominalOverride);
+      }
+      if (state.spby.scope === 'ALL') {
+        return KUA_LIST.reduce((sum, kua) => sum + getKuaRabTotals(kua).total, 0);
+      }
+      return getKuaRabTotals(state.spby.scope).total;
+    }
+
+    function buildSpbyHtml() {
+      const s = state.spby;
+      const nominal = getSpbyNominal();
+      return `
+        <div style="border:2px solid #000; padding:18px; font-size:12px; line-height:1.45;">
+          <div style="text-align:center; font-weight:bold; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:12px;">
+            <div style="font-size:13px;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>
+            <div style="font-size:12px;">KANTOR KEMENTERIAN AGAMA KABUPATEN PASANGKAYU</div>
+            <div style="font-size:14px; margin-top:6px; text-decoration:underline;">SURAT PERINTAH BAYAR</div>
+            <div style="font-size:11px; font-weight:normal; margin-top:2px;">Tanggal : ${s.tanggal} &nbsp;&nbsp;|&nbsp;&nbsp; Nomor : ${s.nomor}</div>
+          </div>
+
+          <p style="margin-bottom:10px;">Saya yang bertanda tangan di bawah ini selaku Pejabat Pembuat Komitmen memerintahkan Bendahara Pengeluaran agar melakukan pembayaran sejumlah :</p>
+
+          <div style="border:1px solid #000; padding:8px 12px; margin-bottom:10px; background:#f8fafc;">
+            <div style="font-size:14px; font-weight:bold;">${formatRp(nominal)}</div>
+            <div style="font-style:italic; font-weight:bold; margin-top:2px;">(*** ${terbilang(nominal)} Rupiah ***)</div>
+          </div>
+
+          <table style="width:100%; font-size:12px; margin-bottom:12px;">
+            <tr><td style="width:165px; padding:3px 0;">Kepada</td><td style="width:12px;">:</td><td><b>${s.penerima}</b></td></tr>
+            <tr><td style="padding:3px 0;">Untuk Pembayaran</td><td>:</td><td>${s.untuk}</td></tr>
+            <tr><td style="padding:3px 0; vertical-align:top;">Atas Dasar</td><td style="vertical-align:top;">:</td>
+              <td>1. ${s.dasar1}<br/>2. ${s.dasar2}</td>
+            </tr>
+            <tr><td style="padding:3px 0;">Dibebankan pada</td><td>:</td><td>Dana TA ${state.tahun} Satker 664057 (Kantor Kementerian Agama Kab. Pasangkayu)</td></tr>
+            <tr><td style="padding:3px 0;">Kegiatan, Output, MAK</td><td>:</td><td>${s.mak}</td></tr>
+            <tr><td style="padding:3px 0;">Kode</td><td>:</td><td>${s.kode}</td></tr>
+          </table>
+
+          <table style="width:100%; margin-top:18px; font-size:11.5px; border-top:1px solid #000; padding-top:10px;">
+            <tr>
+              <td style="width:33%; text-align:center; vertical-align:top; padding-top:10px;">
+                Setuju / Lunas Dibayar,<br/>Bendahara Pengeluaran<br/><br/><br/><br/>
+                <b><u>${s.bendNama}</u></b><br/>NIP. ${s.bendNip}
+              </td>
+              <td style="width:33%; text-align:center; vertical-align:top; padding-top:10px;">
+                Diterima Tanggal : ${s.tanggal}<br/>Penerima Uang / Uang Muka Kerja<br/><br/><br/><br/>
+                <b><u>${s.penerima}</u></b><br/>NIP. ${s.nipPenerima}
+              </td>
+              <td style="width:34%; text-align:center; vertical-align:top; padding-top:10px;">
+                Pasangkayu, ${s.tanggal}<br/>a.n. Kuasa Pengguna Anggaran<br/>Pejabat Pembuat Komitmen<br/><br/><br/>
+                <b><u>${s.ppkNama}</u></b><br/>NIP. ${s.ppkNip}
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderSpbyPreview() {
+      document.getElementById('spby-preview-container').innerHTML = buildSpbyHtml();
+    }
+
+    function printSpby() {
+      triggerPrint(buildSpbyHtml(), 'portrait');
+    }
+
+    // =========================================================================
+    // 9. TAB 4: DAFTAR PENGAJUAN BOP (MATRIKS 12 KUA)
+    // =========================================================================
+    const REKAP_ROWS = [
+      { no: '1', akun: '521111', title: 'Belanja Keperluan Perkantoran', isHeader: true },
+      { no: '', akun: '', title: 'a. Keperluan Sehari-hari', key: '521111|Keperluan Sehari-hari' },
+      { no: '', akun: '', title: 'b. Honor Satpam (Petugas FO)', key: null },
+      { no: '', akun: '', title: 'c. Jamuan Tamu', key: '521111|Jamuan Tamu' },
+      { no: '2', akun: '522111', title: 'Belanja Langganan Listrik', isHeader: true },
+      { no: '', akun: '', title: 'a. Belanja Daya Listrik', key: '522111|Listrik' },
+      { no: '3', akun: '522112', title: 'Belanja Langganan Telpon', isHeader: true },
+      { no: '', akun: '', title: 'a. Belanja Daya Telpon', key: null },
+      { no: '', akun: '', title: 'b. Langganan Internet', key: '522112|Langganan Internet' },
+      { no: '4', akun: '522113', title: 'Belanja Langganan Air', isHeader: true },
+      { no: '', akun: '', title: 'a. Belanja Daya Air', key: null },
+      { no: '5', akun: '522141', title: 'Belanja Sewa', isHeader: true },
+      { no: '', akun: '', title: 'a. Belanja Sewa', key: null },
+      { no: '6', akun: '523111', title: 'Beban Pemeliharaan Gedung dan Bangunan', isHeader: true },
+      { no: '', akun: '', title: 'a. Pemeliharaan Gedung dan Bangunan', key: null },
+      { no: '7', akun: '523121', title: 'Pemeliharaan Peralatan dan Mesin', isHeader: true },
+      { no: '', akun: '', title: 'a. Pemeliharaan Peralatan dan Mesin', key: null },
+      { no: '8', akun: '524111', title: 'Beban Perjalanan Dinas Biasa', isHeader: true },
+      { no: '', akun: '', title: 'a. Perjalanan Dinas Biasa', key: null },
+      { no: '9', akun: '524113', title: 'Beban Perjalanan Dinas Dalam Kota', isHeader: true },
+      { no: '', akun: '', title: 'a. Perjalanan Dinas Lokal', key: null }
+    ];
+
+    function buildRekapHtml() {
+      const totalsByKua = {};
+      KUA_LIST.forEach(kua => { totalsByKua[kua] = getKuaRabTotals(kua); });
+      const tglTtd = document.getElementById('rekap-tanggal-ttd')?.value || 'Pasangkayu, 08 Desember 2026';
+
+      let bodyHtml = '';
+      REKAP_ROWS.forEach(r => {
+        if (r.isHeader) {
+          bodyHtml += `
+            <tr style="font-weight:bold; background:#f1f5f9;">
+              <td style="text-align:center;">${r.no}</td>
+              <td style="text-align:center;">${r.akun}</td>
+              <td colspan="14">${r.title}</td>
+            </tr>
+          `;
+        } else {
+          let rowSum = 0;
+          let cells = '';
+          KUA_LIST.forEach(kua => {
+            const val = r.key ? (totalsByKua[kua].bySub[r.key] || 0) : 0;
+            rowSum += val;
+            cells += `<td style="text-align:right;">${formatNum(val)}</td>`;
+          });
+          bodyHtml += `
+            <tr>
+              <td></td><td></td>
+              <td style="padding-left:10px;">${r.title}</td>
+              ${cells}
+              <td style="text-align:right; font-weight:bold;">${formatNum(rowSum)}</td>
+            </tr>
+          `;
+        }
+      });
+
+      let grandCells = '';
+      let grandAll = 0;
+      KUA_LIST.forEach(kua => {
+        const tot = totalsByKua[kua].total;
+        grandAll += tot;
+        grandCells += `<td style="text-align:right;">${formatNum(tot)}</td>`;
+      });
+
+      return `
+        <div>
+          <div style="text-align:center; font-weight:bold; font-size:13px; margin-bottom:10px; text-transform:uppercase;">
+            DAFTAR PENGAJUAN DANA OPERASIONAL KUA<br/>
+            KANTOR KEMENTERIAN AGAMA KAB. PASANGKAYU<br/>
+            BULAN : ${state.bulan.toUpperCase()} ${state.tahun}
+          </div>
+
+          <table class="doc-table-sm">
+            <thead>
+              <tr style="background:#e2e8f0; text-align:center; font-weight:bold;">
+                <th style="width:24px;">NO</th>
+                <th style="width:48px;">AKUN</th>
+                <th style="min-width:155px;">JENIS BELANJA</th>
+                ${KUA_LIST.map(k => `<th>${k.toUpperCase()}</th>`).join('')}
+                <th style="background:#cbd5e1;">REKAP</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyHtml}
+              <tr style="font-weight:bold; background:#e2e8f0;">
+                <td colspan="3" style="text-align:center;">JUMLAH</td>
+                ${grandCells}
+                <td style="text-align:right;">${formatNum(grandAll)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table style="width:100%; margin-top:20px; font-size:11.5px;">
+            <tr>
+              <td style="width:50%; text-align:center;">
+                Mengetahui,<br/>Pejabat Pembuat Komitmen<br/><br/><br/><br/>
+                <b><u>${state.spby.ppkNama}</u></b><br/>NIP. ${state.spby.ppkNip}
+              </td>
+              <td style="width:50%; text-align:center;">
+                ${tglTtd}<br/>Bendahara Pengeluaran<br/><br/><br/><br/>
+                <b><u>${state.spby.bendNama}</u></b><br/>NIP. ${state.spby.bendNip}
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderRekapPreview() {
+      document.getElementById('rekap-preview-container').innerHTML = buildRekapHtml();
+    }
+
+    function printRekap() {
+      triggerPrint(buildRekapHtml(), 'landscape');
+    }
+
+    // =========================================================================
+    // 10. MODE OPERATOR KUA
+    // =========================================================================
+    function renderKuaView() {
+      const kua = state.activeKua;
+      const prof = state.profiles[kua] || {};
+      const st = state.rabStatus[kua] || 'Draft';
+      const stBadge = document.getElementById('kua-status-badge');
+      if (stBadge) {
+        stBadge.textContent = `Status: ${st}`;
+        stBadge.className = st === 'Disetujui'
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-kemenag-800'
+          : st === 'Diajukan'
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800'
+          : st === 'Revisi'
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800'
+          : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700';
+      }
+      document.getElementById('kua-banner-title').textContent = `KUA Kecamatan ${kua}`;
+      document.getElementById('kua-tgl-rab').value = prof.tglRab || '';
+      document.getElementById('kua-kepala-nama').value = prof.kepalaNama || '';
+      document.getElementById('kua-kepala-nip').value = prof.kepalaNip || '';
+      document.getElementById('kua-pengelola-nama').value = prof.pengelolaNama || '';
+      document.getElementById('kua-pengelola-nip').value = prof.pengelolaNip || '';
+
+      renderKuaPaguCards();
+      populateSubUraianDropdown();
+      renderKuaItemsTable();
+      document.getElementById('kua-rab-preview').innerHTML = buildRabHtml(kua);
+      lucide.createIcons();
+    }
+
+    function updateKuaMeta() {
+      const kua = state.activeKua;
+      state.profiles[kua] = {
+        tglRab: document.getElementById('kua-tgl-rab').value,
+        kepalaNama: document.getElementById('kua-kepala-nama').value,
+        kepalaNip: document.getElementById('kua-kepala-nip').value,
+        pengelolaNama: document.getElementById('kua-pengelola-nama').value,
+        pengelolaNip: document.getElementById('kua-pengelola-nip').value
+      };
+      saveState();
+      document.getElementById('kua-rab-preview').innerHTML = buildRabHtml(kua);
+    }
+
+    function renderKuaPaguCards() {
+      const kua = state.activeKua;
+      const paguKua = state.pagu[kua] || {};
+      const totals = getKuaRabTotals(kua).bySub;
+      const keys = [
+        '521111|Keperluan Sehari-hari',
+        '521111|Jamuan Tamu',
+        '522111|Listrik',
+        '522112|Langganan Internet'
+      ];
+
+      let html = '';
+      keys.forEach(key => {
+        const [akun, sub] = key.split('|');
+        const tersedia = paguKua[key]?.sisa || 0;
+        const terpakai = totals[key] || 0;
+        const sisaAkhir = tersedia - terpakai;
+        const pct = tersedia > 0 ? Math.min(100, Math.round((terpakai / tersedia) * 100)) : (terpakai > 0 ? 100 : 0);
+        const barColor = sisaAkhir < 0 ? 'bg-rose-500' : pct > 85 ? 'bg-amber-500' : 'bg-kemenag-600';
+
+        html += `
+          <div class="bg-white rounded-2xl p-4 border ${sisaAkhir < 0 ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'} shadow-sm">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+              <span>${akun}</span>
+              <span class="${sisaAkhir < 0 ? 'text-rose-600' : 'text-kemenag-700'}">${pct}%</span>
+            </div>
+            <p class="text-xs font-bold text-slate-800 mt-0.5 truncate">${sub}</p>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden my-2">
+              <div class="h-full ${barColor} transition-all" style="width:${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-500">Sisa PDF: <b>${formatRp(tersedia)}</b></span>
+              <span class="${sisaAkhir < 0 ? 'text-rose-700 font-bold' : 'text-kemenag-800 font-bold'}">Akhir: ${formatRp(sisaAkhir)}</span>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('kua-pagu-cards').innerHTML = html;
+    }
+
+    function populateSubUraianDropdown() {
+      const akun = document.getElementById('item-akun').value;
+      const subSelect = document.getElementById('item-sub');
+      const kua = state.activeKua;
+      const paguKua = state.pagu[kua] || {};
+      const totals = getKuaRabTotals(kua).bySub;
+
+      const subs = AKUN_META[akun]?.subs || [];
+      subSelect.innerHTML = subs.map(s => {
+        const key = `${akun}|${s}`;
+        const sisa = (paguKua[key]?.sisa || 0) - (totals[key] || 0);
+        return `<option value="${s}">${s} (Sisa: ${formatRp(sisa)})</option>`;
+      }).join('');
+      checkOverBudgetPreview();
+    }
+
+    function updateItemTotalPreview() {
+      const vol = Number(document.getElementById('item-vol').value) || 0;
+      const harga = Number(document.getElementById('item-harga').value) || 0;
+      document.getElementById('item-jumlah').value = formatRp(Math.round(vol * harga));
+      checkOverBudgetPreview();
+    }
+
+    function checkOverBudgetPreview() {
+      const kua = state.activeKua;
+      const akun = document.getElementById('item-akun').value;
+      const sub = document.getElementById('item-sub').value;
+      const vol = Number(document.getElementById('item-vol').value) || 0;
+      const harga = Number(document.getElementById('item-harga').value) || 0;
+      const editIdx = parseInt(document.getElementById('item-edit-index').value, 10);
+
+      const key = `${akun}|${sub}`;
+      const paguTersedia = state.pagu[kua]?.[key]?.sisa || 0;
+      let used = getKuaRabTotals(kua).bySub[key] || 0;
+      if (editIdx >= 0 && state.rabs[kua][editIdx]) {
+        const old = state.rabs[kua][editIdx];
+        if (`${old.akun}|${old.sub}` === key) used -= Math.round(old.vol * old.harga);
+      }
+
+      const newTotal = used + Math.round(vol * harga);
+      const alertBox = document.getElementById('overbudget-alert');
+      if (newTotal > paguTersedia) {
+        document.getElementById('overbudget-msg').textContent =
+          `Total ${sub} akan menjadi ${formatRp(newTotal)}, melebihi Sisa Anggaran PDF sebesar ${formatRp(paguTersedia)} (Selisih: ${formatRp(newTotal - paguTersedia)}).`;
+        alertBox.classList.remove('hidden');
+        return true;
+      } else {
+        alertBox.classList.add('hidden');
+        return false;
+      }
+    }
+
+    function handleSaveRabItem(e) {
+      e.preventDefault();
+      const kua = state.activeKua;
+      const item = {
+        akun: document.getElementById('item-akun').value,
+        sub: document.getElementById('item-sub').value,
+        nama: document.getElementById('item-nama').value.trim(),
+        toko: document.getElementById('item-toko').value.trim(),
+        vol: Number(document.getElementById('item-vol').value) || 1,
+        satuan: document.getElementById('item-satuan').value,
+        harga: Number(document.getElementById('item-harga').value) || 0
+      };
+
+      const isOver = checkOverBudgetPreview();
+      if (isOver) {
+        showToast('Item ditolak: Total melebihi Sisa Pagu Anggaran!', 'error');
+        return;
+      }
+
+      const editIdx = parseInt(document.getElementById('item-edit-index').value, 10);
+      if (editIdx >= 0) {
+        state.rabs[kua][editIdx] = item;
+        showToast('Item RAB berhasil diperbarui.');
+      } else {
+        state.rabs[kua].push(item);
+        showToast('Item RAB berhasil ditambahkan.');
+      }
+
+      saveState();
+      resetItemForm();
+      renderKuaView();
+    }
+
+    function editRabItem(idx) {
+      const it = state.rabs[state.activeKua][idx];
+      if (!it) return;
+      document.getElementById('item-edit-index').value = idx;
+      document.getElementById('item-akun').value = it.akun;
+      populateSubUraianDropdown();
+      document.getElementById('item-sub').value = it.sub;
+      document.getElementById('item-nama').value = it.nama;
+      document.getElementById('item-toko').value = it.toko;
+      document.getElementById('item-vol').value = it.vol;
+      document.getElementById('item-satuan').value = it.satuan;
+      document.getElementById('item-harga').value = it.harga;
+      updateItemTotalPreview();
+
+      document.getElementById('form-item-title').textContent = 'Edit Item Belanja RAB';
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      document.getElementById('rab-item-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function deleteRabItem(idx) {
+      state.rabs[state.activeKua].splice(idx, 1);
+      saveState();
+      renderKuaView();
+      showToast('Item RAB dihapus.');
+    }
+
+    function resetItemForm() {
+      document.getElementById('item-edit-index').value = '-1';
+      document.getElementById('item-nama').value = '';
+      document.getElementById('item-toko').value = '';
+      document.getElementById('item-vol').value = '1';
+      document.getElementById('item-harga').value = '';
+      document.getElementById('item-jumlah').value = 'Rp 0';
+      document.getElementById('form-item-title').textContent = 'Tambah Item Belanja RAB';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      document.getElementById('overbudget-alert').classList.add('hidden');
+    }
+
+    function renderKuaItemsTable() {
+      const kua = state.activeKua;
+      const items = state.rabs[kua] || [];
+      const tbody = document.getElementById('kua-items-table-body');
+      const total = getKuaRabTotals(kua).total;
+      document.getElementById('kua-total-badge').textContent = `Total: ${formatRp(total)}`;
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">Belum ada item belanja. Silakan tambahkan melalui form di atas.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map((it, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5">
+            <span class="font-mono font-bold text-kemenag-800">${it.akun}</span>
+            <div class="text-[11px] text-slate-500">${it.sub}</div>
+          </td>
+          <td class="px-4 py-2.5 font-semibold text-slate-800">${it.nama}</td>
+          <td class="px-4 py-2.5 text-slate-600">${it.toko}</td>
+          <td class="px-4 py-2.5 text-center">${it.vol} ${it.satuan}</td>
+          <td class="px-4 py-2.5 text-right font-mono">${formatRp(it.harga)}</td>
+          <td class="px-4 py-2.5 text-right font-mono font-bold text-slate-900">${formatRp(Math.round(it.vol * it.harga))}</td>
+          <td class="px-4 py-2.5 text-center">
+            <div class="inline-flex gap-1">
+              <button onclick="editRabItem(${idx})" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button onclick="deleteRabItem(${idx})" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 11. PENCETAKAN BERSIH (PRINT) & EKSPOR EXCEL (ExcelJS)
+    // =========================================================================
+    function triggerPrint(htmlContent, orientation = 'portrait') {
+      document.getElementById('dynamic-page-style').textContent = `@page { size: A4 ${orientation}; margin: 10mm; }`;
+      document.getElementById('print-area').innerHTML = htmlContent;
+      setTimeout(() => { window.print(); }, 150);
+    }
+
+    async function downloadWorkbook(wb, filename) {
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`File ${filename} berhasil diunduh.`);
+    }
+
+    const thinBorder = {
+      top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' }
+    };
+
+    // Ekspor Excel RAB KUA
+    async function exportRabExcel(kua) {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet(`RAB ${kua}`);
+      const prof = state.profiles[kua] || {};
+      const items = state.rabs[kua] || [];
+
+      ws.mergeCells('A1:H1'); ws.getCell('A1').value = 'RENCANA ANGGARAN BIAYA OPERASIONAL';
+      ws.mergeCells('A2:H2'); ws.getCell('A2').value = `KANTOR URUSAN AGAMA KEC. ${kua.toUpperCase()}`;
+      ws.mergeCells('A3:H3'); ws.getCell('A3').value = `BULAN ${state.bulan.toUpperCase()} TAHUN ANGGARAN ${state.tahun}`;
+      ['A1', 'A2', 'A3'].forEach(c => { ws.getCell(c).font = { bold: true, size: 12 }; ws.getCell(c).alignment = { horizontal: 'center' }; });
+
+      ws.addRow([]);
+      const headerRow = ws.addRow(['NO', 'KODE AKUN', 'URAIAN', 'NAMA TOKO', 'VOL', 'SATUAN', 'HARGA SATUAN', 'JUMLAH']);
+      headerRow.eachCell(cell => {
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF064E3B' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = thinBorder;
+      });
+
+      let no = 1, grandTotal = 0;
+      const groups = [
+        { akun: '521111', akunNama: 'Belanja Keperluan Perkantoran', subs: ['Keperluan Sehari-hari', 'Jamuan Tamu'] },
+        { akun: '522111', akunNama: 'Belanja Langganan Listrik', subs: ['Listrik'] },
+        { akun: '522112', akunNama: 'Belanja Langganan Telepon/Internet', subs: ['Langganan Internet'] }
+      ];
+
+      groups.forEach(g => {
+        const gItems = items.filter(i => i.akun === g.akun);
+        if (!gItems.length) return;
+        const rG = ws.addRow([no++, g.akun, g.akunNama, '', '', '', '', '']);
+        rG.font = { bold: true };
+        rG.eachCell(c => { c.border = thinBorder; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } }; });
+
+        g.subs.forEach((sub, sIdx) => {
+          const sItems = gItems.filter(i => i.sub === sub);
+          if (!sItems.length) return;
+          const subTot = sItems.reduce((a, b) => a + Math.round(b.vol * b.harga), 0);
+          grandTotal += subTot;
+          const rS = ws.addRow(['', '', `${sIdx + 1}. ${sub}`, '', '', '', '', subTot]);
+          rS.font = { bold: true };
+          rS.getCell(8).numFmt = '#,##0';
+          rS.eachCell(c => { c.border = thinBorder; });
+
+          sItems.forEach(it => {
+            const jml = Math.round(it.vol * it.harga);
+            const rI = ws.addRow(['', '', `  - ${it.nama}`, it.toko, it.vol, it.satuan, it.harga, jml]);
+            rI.getCell(7).numFmt = '#,##0';
+            rI.getCell(8).numFmt = '#,##0';
+            rI.eachCell(c => { c.border = thinBorder; });
+          });
+        });
+      });
+
+      const rTot = ws.addRow(['', '', 'JUMLAH', '', '', '', '', grandTotal]);
+      rTot.font = { bold: true };
+      rTot.getCell(8).numFmt = '#,##0';
+      rTot.eachCell(c => { c.border = thinBorder; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD1FAE5' } }; });
+
+      ws.addRow([]);
+      ws.addRow(['', '', `Terbilang: *** ${terbilang(grandTotal)} Rupiah ***`]).font = { italic: true, bold: true };
+      ws.addRow([]);
+      ws.addRow(['', '', 'Mengetahui, Kepala KUA', '', '', `${kua}, ${prof.tglRab || ''}`]);
+      ws.addRow(['', '', prof.kepalaNama || '', '', '', prof.pengelolaNama || '']).font = { bold: true };
+      ws.addRow(['', '', `NIP. ${prof.kepalaNip || ''}`, '', '', `NIP. ${prof.pengelolaNip || ''}`]);
+
+      ws.columns = [{ width: 6 }, { width: 12 }, { width: 32 }, { width: 22 }, { width: 8 }, { width: 10 }, { width: 15 }, { width: 16 }];
+      await downloadWorkbook(wb, `RAB_${kua}_${state.bulan}_${state.tahun}.xlsx`);
+    }
+
+    // Ekspor Excel SPBy
+    async function exportSpbyExcel() {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('1.SPBY');
+      const s = state.spby;
+      const nominal = getSpbyNominal();
+
+      ws.mergeCells('A1:D1'); ws.getCell('A1').value = 'KEMENTERIAN AGAMA REPUBLIK INDONESIA';
+      ws.mergeCells('A2:D2'); ws.getCell('A2').value = 'KANTOR KEMENTERIAN AGAMA KABUPATEN PASANGKAYU';
+      ws.mergeCells('A3:D3'); ws.getCell('A3').value = 'SURAT PERINTAH BAYAR (SPBy)';
+      ['A1', 'A2', 'A3'].forEach(c => { ws.getCell(c).font = { bold: true, size: 12 }; ws.getCell(c).alignment = { horizontal: 'center' }; });
+
+      ws.addRow([]);
+      const rows = [
+        ['Tanggal / Nomor', `${s.tanggal} / ${s.nomor}`],
+        ['Jumlah Uang', nominal],
+        ['Terbilang', `(*** ${terbilang(nominal)} Rupiah ***)`],
+        ['Kepada', s.penerima],
+        ['Untuk Pembayaran', s.untuk],
+        ['Dasar 1', s.dasar1],
+        ['Dasar 2', s.dasar2],
+        ['Kegiatan, Output, MAK', s.mak],
+        ['Kode', s.kode],
+        ['Pejabat Pembuat Komitmen', `${s.ppkNama} (NIP. ${s.ppkNip})`],
+        ['Bendahara Pengeluaran', `${s.bendNama} (NIP. ${s.bendNip})`]
+      ];
+      rows.forEach(r => {
+        const row = ws.addRow(r);
+        row.getCell(1).font = { bold: true };
+        if (typeof r[1] === 'number') row.getCell(2).numFmt = '#,##0';
+        row.eachCell(c => { c.border = thinBorder; });
+      });
+
+      ws.columns = [{ width: 28 }, { width: 55 }, { width: 15 }, { width: 15 }];
+      await downloadWorkbook(wb, `SPBy_BOP_KUA_${state.bulan}_${state.tahun}.xlsx`);
+    }
+
+    // Ekspor Excel Daftar Pengajuan BOP (BOP12)
+    async function exportRekapExcel() {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('BOP12');
+      const totalsByKua = {};
+      KUA_LIST.forEach(k => { totalsByKua[k] = getKuaRabTotals(k); });
+
+      ws.mergeCells('A1:P1'); ws.getCell('A1').value = 'DAFTAR PENGAJUAN DANA OPERASIONAL KUA';
+      ws.mergeCells('A2:P2'); ws.getCell('A2').value = 'KANTOR KEMENTERIAN AGAMA KAB. PASANGKAYU';
+      ws.mergeCells('A3:P3'); ws.getCell('A3').value = `BULAN : ${state.bulan.toUpperCase()} ${state.tahun}`;
+      ['A1', 'A2', 'A3'].forEach(c => { ws.getCell(c).font = { bold: true, size: 12 }; ws.getCell(c).alignment = { horizontal: 'center' }; });
+
+      ws.addRow([]);
+      const header = ['NO', 'AKUN', 'JENIS BELANJA', ...KUA_LIST.map(k => k.toUpperCase()), 'REKAP'];
+      const rH = ws.addRow(header);
+      rH.eachCell(c => {
+        c.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF064E3B' } };
+        c.alignment = { horizontal: 'center', vertical: 'middle' };
+        c.border = thinBorder;
+      });
+
+      REKAP_ROWS.forEach(r => {
+        if (r.isHeader) {
+          const row = ws.addRow([r.no, r.akun, r.title, ...Array(13).fill('')]);
+          row.font = { bold: true };
+          row.eachCell(c => { c.border = thinBorder; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } }; });
+        } else {
+          let sum = 0;
+          const vals = KUA_LIST.map(k => {
+            const v = r.key ? (totalsByKua[k].bySub[r.key] || 0) : 0;
+            sum += v;
+            return v;
+          });
+          const row = ws.addRow(['', '', r.title, ...vals, sum]);
+          row.eachCell((c, colIdx) => {
+            c.border = thinBorder;
+            if (colIdx >= 4) c.numFmt = '#,##0';
+          });
+        }
+      });
+
+      let grandAll = 0;
+      const grandVals = KUA_LIST.map(k => { grandAll += totalsByKua[k].total; return totalsByKua[k].total; });
+      const rTot = ws.addRow(['', '', 'JUMLAH', ...grandVals, grandAll]);
+      rTot.font = { bold: true };
+      rTot.eachCell((c, colIdx) => {
+        c.border = thinBorder;
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD1FAE5' } };
+        if (colIdx >= 4) c.numFmt = '#,##0';
+      });
+
+      ws.columns = [{ width: 5 }, { width: 10 }, { width: 32 }, ...Array(13).fill({ width: 14 })];
+      await downloadWorkbook(wb, `Daftar_Pengajuan_BOP_KUA_${state.bulan}_${state.tahun}.xlsx`);
+    }
+
+    // =========================================================================
+    // 12. INISIALISASI APLIKASI
+    // =========================================================================
+    window.onload = function () {
+      loadState();
+
+      // Isi dropdown KUA pada Halaman Login & Filter Admin
+      const kuaOptions = KUA_LIST.map(k => `<option value="${k}">KUA Kecamatan ${k}</option>`).join('');
+      document.getElementById('login-kua-select').innerHTML = kuaOptions;
+      document.getElementById('filter-pagu-kua').innerHTML = `<option value="ALL">Semua 12 KUA</option>` + KUA_LIST.map(k => `<option value="${k}">KUA ${k}</option>`).join('');
+      document.getElementById('spby-scope').innerHTML = `<option value="ALL">Kolektif Seluruh 12 KUA Kecamatan</option>` + KUA_LIST.map(k => `<option value="${k}">Khusus KUA ${k}</option>`).join('');
+
+      // Isi daftar panduan password default di halaman login
+      const defPass = getDefaultPasswords();
+      document.getElementById('default-pass-kua-list').innerHTML = KUA_LIST.map(k => `
+        <div class="flex justify-between items-center py-0.5">
+          <span>${k}</span>
+          <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono">${defPass.kua[k]}</code>
+        </div>
+      `).join('');
+
+      // Sinkronisasi Periode Global
+      const gBulan = document.getElementById('global-bulan');
+      const gTahun = document.getElementById('global-tahun');
+      gBulan.value = state.bulan;
+      gTahun.value = state.tahun;
+      gBulan.addEventListener('change', () => {
+        state.bulan = gBulan.value;
+        saveState();
+        if (state.auth.role === 'admin') switchAdminTab(state.adminTab);
+        else if (state.auth.role === 'kua') renderKuaView();
+      });
+      gTahun.addEventListener('change', () => {
+        state.tahun = gTahun.value;
+        saveState();
+        if (state.auth.role === 'admin') switchAdminTab(state.adminTab);
+        else if (state.auth.role === 'kua') renderKuaView();
+      });
+
+      initPdfDropzone();
+      setLoginMode('admin');
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
